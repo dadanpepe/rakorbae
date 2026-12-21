@@ -61,6 +61,39 @@
             color: #0f172a !important;
             background-color: #ffffff !important;
         }
+        /* Animasi Loading Modern & Smooth */
+        @keyframes spinReverse {
+            from { transform: rotate(360deg); }
+            to { transform: rotate(0deg); }
+        }
+        @keyframes shimmerProgress {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(220%); }
+        }
+        .loader-ring-reverse {
+            animation: spinReverse 1.6s linear infinite;
+        }
+        .loader-shimmer-bar {
+            animation: shimmerProgress 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+        #globalLoadingOverlay {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        #globalLoadingOverlay.is-visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        #globalLoadingOverlay .loader-card {
+            transform: scale(0.92) translateY(10px);
+            opacity: 0;
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+        }
+        #globalLoadingOverlay.is-visible .loader-card {
+            transform: scale(1) translateY(0);
+            opacity: 1;
+        }
         /* Penyesuaian responsif agar teks & ikon proporsional di HP & PC */
         @media (max-width: 640px) {
             html { font-size: 14px; }
@@ -115,7 +148,7 @@
                             </button>
                         </div>
                     </div>
-                    <button type="submit" class="w-full py-3.5 bg-gradient-to-r from-sky-500 via-blue-600 to-indigo-600 hover:from-sky-400 hover:via-blue-500 hover:to-indigo-500 text-white font-bold rounded-xl text-xs sm:text-sm login-btn-glow transform hover:scale-[1.01] active:scale-[0.99] transition-all duration-200 flex items-center justify-center space-x-2 mt-2">
+                    <button type="submit" id="btn-login-submit" class="w-full py-3.5 bg-gradient-to-r from-sky-500 via-blue-600 to-indigo-600 hover:from-sky-400 hover:via-blue-500 hover:to-indigo-500 text-white font-bold rounded-xl text-xs sm:text-sm login-btn-glow transform hover:scale-[1.01] active:scale-[0.99] transition-all duration-200 flex items-center justify-center space-x-2 mt-2">
                         <span>Masuk Portal</span><i class="fa-solid fa-arrow-right text-xs"></i>
                     </button>
                 </form>
@@ -176,6 +209,36 @@
                 <p id="actionPopupMessage" class="text-xs text-slate-600 dark:text-slate-300 font-medium leading-relaxed whitespace-pre-line">Data berhasil diproses dan disinkronkan.</p>
             </div>
             <button type="button" onclick="closeActionPopupModal()" class="w-full py-3 bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-xs rounded-xl shadow">OK / Tutup</button>
+        </div>
+    </div>
+
+    <!-- GLOBAL LOADING OVERLAY (MENCEGAH DOUBLE CLICK & DOUBLE INPUT) -->
+    <div id="globalLoadingOverlay" class="hidden fixed inset-0 bg-slate-950/65 backdrop-blur-md z-[1200] flex items-center justify-center p-4">
+        <div class="loader-card relative overflow-hidden bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-sky-500/30 rounded-[2rem] px-8 py-7 shadow-[0_25px_70px_-15px_rgba(2,132,199,0.35)] flex flex-col items-center space-y-4 max-w-xs w-full text-center">
+            <!-- Soft Ambient Glow -->
+            <div class="absolute -top-12 -left-12 w-32 h-32 bg-sky-400/20 rounded-full blur-2xl pointer-events-none"></div>
+            <div class="absolute -bottom-12 -right-12 w-32 h-32 bg-indigo-500/20 rounded-full blur-2xl pointer-events-none"></div>
+
+            <!-- Dual-Ring Smooth Spinner with Brand Center -->
+            <div class="relative w-20 h-20 flex items-center justify-center">
+                <div class="absolute inset-0 rounded-full border-[3.5px] border-sky-500/15 dark:border-slate-700/80"></div>
+                <div class="absolute inset-0 rounded-full border-[3.5px] border-transparent border-t-sky-500 border-r-blue-600 animate-spin" style="animation-duration: 1.05s;"></div>
+                <div class="absolute inset-2.5 rounded-full border-[3px] border-transparent border-b-indigo-500 border-l-cyan-400 loader-ring-reverse"></div>
+                <div class="relative w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 via-blue-600 to-indigo-600 flex items-center justify-center shadow-lg glow-effect">
+                    <span class="text-white font-black text-xs tracking-tight">R<span class="text-amber-300">k</span>B</span>
+                </div>
+            </div>
+
+            <!-- Text Info -->
+            <div class="relative space-y-1">
+                <p id="globalLoadingTitle" class="text-sm font-black text-slate-900 dark:text-white tracking-wide">Memproses...</p>
+                <p id="globalLoadingSubtitle" class="text-[11px] font-medium text-slate-500 dark:text-slate-400 leading-relaxed">Mohon tunggu, jangan klik ulang tombol.</p>
+            </div>
+
+            <!-- Smooth Shimmer Progress Bar -->
+            <div class="relative w-full h-1.5 bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full w-1/2 rounded-full bg-gradient-to-r from-sky-400 via-blue-500 to-indigo-500 loader-shimmer-bar"></div>
+            </div>
         </div>
     </div>
 
@@ -633,7 +696,7 @@
             </div>
             <form onsubmit="handleDisposisiSubmit(event)" class="space-y-3 text-xs flex-1 overflow-y-auto custom-scrollbar pr-1">
                 <div>
-                    <label class="font-bold text-slate-700 dark:text-slate-300 mb-1 block">Disposisi (Pilih dari Bawahan_Disposisi_RaKorBae)</label>
+                    <label class="font-bold text-slate-700 dark:text-slate-300 mb-1 block">Disposisi (Pilih Pejabat)</label>
                     <select id="disp-penerima" onchange="handlePenerimaDisposisiChange(this.value)" required class="w-full p-3 bg-amber-50 border border-amber-200 rounded-xl font-bold"></select>
                 </div>
                 <div id="container-disposisi-lanjutan" class="space-y-2"></div>
@@ -662,6 +725,23 @@
         // Daftar Bawahan Disposisi khusus dari sheet Bawahan_Disposisi_RaKorBae
         window.bawahanDisposisi = [];
 
+        // Inisialisasi awal array agendas agar tidak undefined saat cache kosong
+        window.agendas = [];
+
+        // Cache lokal agar login & tampilan aplikasi instan tanpa delay jaringan
+        try {
+            const cachedUsers = localStorage.getItem('rakorbae_cache_users');
+            if (cachedUsers) {
+                const parsedUsers = JSON.parse(cachedUsers);
+                if (Array.isArray(parsedUsers) && parsedUsers.length > 0) window.registeredUsers = parsedUsers;
+            }
+            const cachedBawahan = localStorage.getItem('rakorbae_cache_bawahan');
+            if (cachedBawahan) {
+                const parsedBawahan = JSON.parse(cachedBawahan);
+                if (Array.isArray(parsedBawahan)) window.bawahanDisposisi = parsedBawahan;
+            }
+        } catch (err) {}
+
         const dayNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
         const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
@@ -687,8 +767,58 @@
             return (
                 currentRole === 'admin' ||
                 currentRole === 'superadmin' ||
-                (currentUser && String(currentUser.username).toLowerCase() === 'admin')
+                (currentUser && (
+                    String(currentUser.role || '').toLowerCase() === 'admin' ||
+                    String(currentUser.role || '').toLowerCase() === 'superadmin' ||
+                    String(currentUser.username || '').toLowerCase() === 'admin'
+                ))
             );
+        }
+
+        function canCurrentUserDisposisi(item) {
+            if (!item || !currentUser) return false;
+            if (isCurrentUserAdmin()) return true;
+
+            const userName = String(currentUser.fullname || '').toLowerCase().trim();
+            const userEmail = String(currentUser.email || '').toLowerCase().trim();
+
+            // Jika agenda SUDAH memiliki disposisi, HANYA akun penerima disposisi yang berhak mengakses fitur disposisi
+            if (item.disposisi && (item.disposisi.penerima || item.disposisi.email || (Array.isArray(item.disposisi.emails) && item.disposisi.emails.length > 0))) {
+                const dispPenerima = String(item.disposisi.penerima || '').toLowerCase().trim();
+                const dispEmail = String(item.disposisi.email || '').toLowerCase().trim();
+                const dispEmails = Array.isArray(item.disposisi.emails)
+                    ? item.disposisi.emails.map(e => String(e || '').toLowerCase().trim())
+                    : [];
+
+                // Prioritaskan pencocokan NAMA penerima disposisi dengan akun yang sedang login
+                // (mencegah kartu disposisi milik pejabat lain terbuka jika email di database sama/kosong)
+                if (dispPenerima) {
+                    const penerimaList = dispPenerima.split(',').map(p => p.trim()).filter(Boolean);
+                    const userFirstToken = userName.split(/[\s,]+/)[0] || '';
+                    const isMatchName = penerimaList.some(p => {
+                        const pFirstToken = p.split(/[\s,]+/)[0] || '';
+                        return (
+                            p === userName ||
+                            p.includes(userName) ||
+                            userName.includes(p) ||
+                            (userFirstToken.length >= 3 && pFirstToken === userFirstToken)
+                        );
+                    });
+                    return isMatchName;
+                }
+
+                // Fallback jika nama penerima benar-benar kosong, baru cocokkan email
+                const isMatchEmail = userEmail && (dispEmail === userEmail || dispEmails.includes(userEmail));
+                return Boolean(isMatchEmail);
+            }
+
+            // Jika BELUM didisposisikan, hanya akun pejabat target utama agenda yang berhak melakukan disposisi
+            const targetPejabat = String(item.pejabat || '').toLowerCase().trim();
+            const targetEmail = String(item.email || '').toLowerCase().trim();
+            const isTargetAgenda = (userEmail && targetEmail && userEmail === targetEmail) ||
+                (userName && targetPejabat && targetPejabat.includes(userName));
+
+            return Boolean(isTargetAgenda);
         }
 
         function logActivity(action, detail) {
@@ -708,200 +838,122 @@
             renderActivityLogs();
             document.getElementById('modal-activity-logs').classList.remove('hidden');
         }
+
         function closeActivityLogsModal() {
             document.getElementById('modal-activity-logs').classList.add('hidden');
         }
-        function clearActivityLogs() {
-            if (!isCurrentUserAdmin()) {
-                showActionPopup('Akses Dibatasi', 'Fitur Bersihkan Log hanya dapat digunakan oleh akun Administrator.', false);
-                return;
+
+        let isProcessingAction = false;
+        let loadingHideTimer = null;
+
+        function showLoading(title = 'Memproses...', subtitle = 'Mohon tunggu, jangan klik ulang tombol.') {
+            isProcessingAction = true;
+            if (loadingHideTimer) {
+                clearTimeout(loadingHideTimer);
+                loadingHideTimer = null;
             }
-            activityLogs = [];
-            try { localStorage.removeItem('rakorbae_activity_logs'); } catch (err) {}
-            renderActivityLogs();
-        }
-        function renderActivityLogs() {
-            const tbody = document.getElementById('activity-logs-table-body');
-            const countEl = document.getElementById('activity-logs-count');
-            if (!tbody) return;
-            if (countEl) countEl.innerText = `${activityLogs.length} aktivitas tercatat`;
-            if (activityLogs.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="4" class="text-center py-6 text-slate-400 font-bold">Belum ada aktivitas yang tercatat.</td></tr>`;
-                return;
+            const overlay = document.getElementById('globalLoadingOverlay');
+            const titleEl = document.getElementById('globalLoadingTitle');
+            const subEl = document.getElementById('globalLoadingSubtitle');
+            if (titleEl) titleEl.innerText = title;
+            if (subEl) subEl.innerText = subtitle;
+            if (overlay) {
+                overlay.classList.remove('hidden');
+                // Memicu frame berikutnya agar transisi fade & scale berjalan smooth
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => overlay.classList.add('is-visible'));
+                });
             }
-            tbody.innerHTML = activityLogs.map(log => `
-                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800">
-                    <td class="p-2.5 border border-slate-200 dark:border-slate-800 font-mono text-[11px] whitespace-nowrap">${log.timestamp}</td>
-                    <td class="p-2.5 border border-slate-200 dark:border-slate-800 font-bold">${log.user}</td>
-                    <td class="p-2.5 border border-slate-200 dark:border-slate-800"><span class="bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-300 px-2 py-0.5 rounded-full text-[10px] font-extrabold">${log.action}</span></td>
-                    <td class="p-2.5 border border-slate-200 dark:border-slate-800">${log.detail}</td>
-                </tr>`).join('');
         }
 
-        window.agendas = [
-            {
-                id: 'RKB-1001',
-                tipe: 'Agenda Kegiatan',
-                nomorSurat: 'B/100.1.3.2/1541/Diskominfo/2026',
-                judul: 'Rapat Koordinasi Digitalisasi Arsip Kecamatan Cinere',
-                tanggal: '2026-12-21',
-                waktu: '09:00 WIB',
-                tempat: 'Aula Kantor Kecamatan Cinere',
-                email: 'medsoscinere@gmail.com',
-                pakaian: 'PDH',
-                kontak: '081234567890',
-                pejabat: 'Dadan Permana',
-                sector: 'DISKOMINFO KOTA DEPOK',
-                status: 'terjadwal',
-                disposisi: null,
-                laporan: null,
-                pdfName: 'Undangan_Rakor.pdf',
-                kategoriArsip: 'DAS'
-            },
-            {
-                id: 'RKB-1002',
-                tipe: 'Surat Edaran',
-                nomorSurat: 'P/200.1.1.2/022/Setda/2026',
-                judul: 'Edaran Persiapan Pelayanan Terpadu Akhir Tahun 2026',
-                tanggal: '2026-12-22',
-                waktu: '08:00 WIB',
-                tempat: 'Ruang Rapat Camat',
-                email: 'mursalim@gmail.com',
-                pakaian: 'Batik',
-                kontak: '081298765432',
-                pejabat: 'Mursalim, S.Ag.I',
-                sector: 'SEKRETARIAT DAERAH',
-                status: 'selesai',
-                disposisi: { penerima: 'Mursalim, S.Ag.I', email: 'mursalim@gmail.com', catatan: 'Tindak lanjuti ke seluruh kelurahan' },
-                laporan: { notulensi: 'Edaran telah diteruskan ke 4 kelurahan.', linkFoto: '' },
-                pdfName: 'SE_Akhir_Tahun.pdf',
-                kategoriArsip: 'DAA'
+        function hideLoading() {
+            isProcessingAction = false;
+            const overlay = document.getElementById('globalLoadingOverlay');
+            if (!overlay) return;
+            overlay.classList.remove('is-visible');
+            if (loadingHideTimer) clearTimeout(loadingHideTimer);
+            loadingHideTimer = setTimeout(() => {
+                overlay.classList.add('hidden');
+                loadingHideTimer = null;
+            }, 280);
+        }
+
+        function setButtonBusy(btnEl, isBusy, busyLabel = 'Memproses...') {
+            if (!btnEl) return;
+            if (isBusy) {
+                if (!btnEl.dataset.originalHtml) btnEl.dataset.originalHtml = btnEl.innerHTML;
+                btnEl.disabled = true;
+                btnEl.classList.add('opacity-70', 'cursor-not-allowed');
+                btnEl.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1.5"></i><span>${busyLabel}</span>`;
+            } else {
+                btnEl.disabled = false;
+                btnEl.classList.remove('opacity-70', 'cursor-not-allowed');
+                if (btnEl.dataset.originalHtml) btnEl.innerHTML = btnEl.dataset.originalHtml;
             }
-        ];
-
-        function extractKodeKlasifikasi(nomorSurat) {
-            const ns = String(nomorSurat || '').trim();
-            if (!ns || ns === '-' || ns === '001/RKB/2026') return '-';
-            const parts = ns.split('/').map(p => p.trim()).filter(Boolean);
-            if (parts.length === 0) return '-';
-            if (/^[BP]$/i.test(parts[0]) && parts.length > 1) {
-                return `${parts[0].toUpperCase()}/${parts[1]}`;
-            }
-            if (/^[A-Za-z]+$/.test(parts[0]) && parts.length > 1) {
-                return parts[1];
-            }
-            return parts[0];
         }
 
-        function aiClassifyItem(item) {
-            const text = `${item.judul || ''} ${item.nomorSurat || ''} ${item.tipe || ''}`.toLowerCase();
-            let uraian = 'Undangan & Rapat Koordinasi';
-            if (/kepegawaian|asn|pns|cuti|mutasi|skp|disiplin|apel|diklat/.test(text)) uraian = 'Kepegawaian & Pembinaan ASN';
-            else if (/keuangan|anggaran|dpa|rka|spj|gaji|pajak|hibah/.test(text)) uraian = 'Keuangan & Pengelolaan Anggaran';
-            else if (/kesra|bansos|kesehatan|posyandu|stunting|pendidikan|agama|sosial/.test(text)) uraian = 'Kesejahteraan Rakyat & Sosial';
-            else if (/pemerintahan|rt|rw|lurah|kelurahan|pilkada|pemilu|ktp|pertanahan/.test(text)) uraian = 'Pemerintahan & Kewilayahan';
-            else if (/pembangunan|musrenbang|jalan|drainase|infrastruktur|sampah/.test(text)) uraian = 'Pekerjaan Umum & Pembangunan';
-            else if (/trantib|satpol|keamanan|bencana|damkar|linmas/.test(text)) uraian = 'Keamanan & Ketertiban Umum';
-            else if (/edaran|himbauan|pengumuman|peraturan|keputusan/.test(text)) uraian = 'Kearsipan, Edaran & Ketetapan';
-
-            let kategori = 'DAS';
-            if (item.status === 'selesai') kategori = 'DAA';
-            else if (item.disposisi) kategori = 'DIB';
-            else if (item.tipe === 'Surat Edaran') kategori = 'DB';
-
-            return {
-                kodeKlasifikasi: extractKodeKlasifikasi(item.nomorSurat),
-                kategoriArsip: kategori,
-                nomorBerkas: '1',
-                uraianBerkas: uraian,
-                tingkatPerkembangan: 'Copy'
-            };
-        }
-
-        function getArsipBadgeCode(item) {
-            let code = item.kategoriArsip || aiClassifyItem(item).kategoriArsip || 'DAS';
-            if (code === 'DIBS') code = 'DIB';
-            return code;
-        }
-
-        function autoFillKodeKlasifikasiForm() {
-            const ns = document.getElementById('f-nomor-surat').value;
-            document.getElementById('f-kode-klasifikasi').value = extractKodeKlasifikasi(ns);
-        }
-
-        function applyAIFormClassification() {
-            const item = {
-                judul: document.getElementById('f-judul').value,
-                nomorSurat: document.getElementById('f-nomor-surat').value,
-                tipe: document.getElementById('f-tipe').value,
-                status: 'terjadwal',
-                disposisi: null
-            };
-            const ai = aiClassifyItem(item);
-            document.getElementById('f-kode-klasifikasi').value = ai.kodeKlasifikasi;
-            document.getElementById('f-kategori-arsip').value = ai.kategoriArsip;
-            document.getElementById('f-nomor-berkas').value = '1';
-            document.getElementById('f-uraian-berkas').value = ai.uraianBerkas;
-            document.getElementById('f-tingkat-perkembangan').value = ai.tingkatPerkembangan;
-        }
-
-        function runAIAutoClassifyAll() {
-            if (!isCurrentUserAdmin()) {
-                showActionPopup('Akses Dibatasi', 'Fitur AI Klasifikasi Semua hanya dapat dijalankan oleh Administrator.', false);
-                return;
-            }
-            window.agendas = window.agendas.map(a => {
-                const ai = aiClassifyItem(a);
-                return {
-                    ...a,
-                    kodeKlasifikasi: ai.kodeKlasifikasi,
-                    kategoriArsip: ai.kategoriArsip,
-                    nomorBerkas: '1',
-                    uraianBerkas: ai.uraianBerkas,
-                    tingkatPerkembangan: 'Copy'
-                };
-            });
-            renderSuratMasukList();
-            renderAgendas();
-            logActivity('AI Klasifikasi', `Menjalankan klasifikasi otomatis untuk ${window.agendas.length} data surat masuk.`);
-            showActionPopup('AI Klasifikasi Selesai', `Berhasil mengklasifikasikan ${window.agendas.length} data surat masuk ke format DAS, DIB, DB, dan DAA.`);
-        }
-
-        function handleLoginSubmit(e) {
+        async function handleLoginSubmit(e) {
             e.preventDefault();
+            if (isProcessingAction) return;
+            const loginBtn = document.getElementById('btn-login-submit') || e.target.querySelector('button[type="submit"]');
             const username = document.getElementById('login-username').value.trim().toLowerCase();
             const password = String(document.getElementById('login-password').value).trim();
-            const foundUser = window.registeredUsers.find(u => String(u.username).toLowerCase() === username);
-            if (!foundUser) {
-                showNoAccountModal(`Akun dengan username "${username}" belum terdaftar di database.`);
-                return;
-            }
-            if (foundUser.password && String(foundUser.password) !== password) {
-                showNoAccountModal('Password yang Anda masukkan salah.');
-                return;
-            }
-            currentUser = foundUser;
-            currentRole = foundUser.role || 'pejabat';
-            try {
-                localStorage.setItem('rakorbae_active_user', JSON.stringify(currentUser));
-                localStorage.setItem('rakorbae_active_role', currentRole);
-            } catch (err) {}
-            switchRole(currentRole);
-            logActivity('Login', `Berhasil masuk ke portal sebagai ${currentRole.toUpperCase()}.`);
-            document.getElementById('login-screen').classList.add('hidden');
-        }
 
-        function toggleDarkMode() {
-            const htmlEl = document.documentElement;
-            const themeIcon = document.getElementById('theme-icon');
-            if (htmlEl.classList.contains('dark')) {
-                htmlEl.classList.remove('dark');
-                try { localStorage.setItem('rakorbae_theme', 'light'); } catch (err) {}
-                if (themeIcon) themeIcon.className = 'fa-solid fa-moon text-xs';
-            } else {
-                htmlEl.classList.add('dark');
-                try { localStorage.setItem('rakorbae_theme', 'dark'); } catch (err) {}
-                if (themeIcon) themeIcon.className = 'fa-solid fa-sun text-xs text-amber-400';
+            setButtonBusy(loginBtn, true, 'Memverifikasi...');
+            showLoading('Masuk Portal RaKorBae', 'Memverifikasi akun Anda...');
+
+            try {
+                const findUser = () => window.registeredUsers.find(u => String(u.username || '').toLowerCase().trim() === username);
+                let foundUser = findUser();
+
+                // Jika belum ada di cache lokal, barulah tunggu fetch ke server
+                if (!foundUser && APPS_SCRIPT_WEB_APP_URL && !APPS_SCRIPT_WEB_APP_URL.includes('YOUR_SCRIPT')) {
+                    try {
+                        const res = await fetch(APPS_SCRIPT_WEB_APP_URL);
+                        const resData = await res.json();
+                        if (resData.result === 'success' && Array.isArray(resData.users) && resData.users.length > 0) {
+                            const dbUsers = resData.users.filter(u => u && u.username);
+                            if (dbUsers.length > 0) {
+                                window.registeredUsers = dbUsers;
+                                try { localStorage.setItem('rakorbae_cache_users', JSON.stringify(dbUsers)); } catch (err) {}
+                                renderSubordinateOptions();
+                                foundUser = findUser();
+                            }
+                        }
+                    } catch (err) {}
+                }
+
+                if (!foundUser) {
+                    hideLoading();
+                    setButtonBusy(loginBtn, false);
+                    showNoAccountModal(`Akun dengan username "${username}" belum terdaftar.`);
+                    return;
+                }
+                if (foundUser.password !== undefined && foundUser.password !== '' && String(foundUser.password).trim() !== password) {
+                    hideLoading();
+                    setButtonBusy(loginBtn, false);
+                    showNoAccountModal('Password yang Anda masukkan salah.');
+                    return;
+                }
+                currentUser = foundUser;
+                currentRole = foundUser.role || (String(foundUser.username).toLowerCase() === 'admin' ? 'admin' : 'pejabat');
+                try {
+                    localStorage.setItem('rakorbae_active_user', JSON.stringify(currentUser));
+                    localStorage.setItem('rakorbae_active_role', currentRole);
+                } catch (err) {}
+                switchRole(currentRole);
+                logActivity('Login', `Berhasil masuk ke portal sebagai ${currentRole.toUpperCase()}.`);
+                document.getElementById('login-screen').classList.add('hidden');
+                // Tampilkan popup berhasil login
+                showActionPopup(
+                    'Login Berhasil!',
+                    `Selamat datang, ${currentUser.fullname || currentUser.username}\n(${currentUser.jabatan || currentRole.toUpperCase()})`
+                );
+                // Sinkronisasi data terbaru di latar belakang tanpa memblokir login
+                setTimeout(() => loadAgendasFromGoogleSheets(true), 150);
+            } finally {
+                hideLoading();
+                setButtonBusy(loginBtn, false);
             }
         }
 
@@ -1070,6 +1122,10 @@
 
         function handleRegisterSubmit(e) {
             e.preventDefault();
+            if (isProcessingAction) return;
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            setButtonBusy(submitBtn, true, 'Mendaftarkan...');
+            showLoading('Mendaftarkan Akun', 'Menyimpan data akun pejabat baru...');
             const u = {
                 action: 'register_user',
                 fullname: document.getElementById('reg-fullname').value,
@@ -1087,7 +1143,11 @@
             renderSubordinateOptions();
             closeRegisterModal();
             logActivity('Daftar Akun', `Mendaftarkan akun pejabat baru: ${u.fullname} (${u.username}).`);
-            showActionPopup('Pendaftaran Berhasil', 'Akun pejabat baru telah didaftarkan.');
+            setTimeout(() => {
+                hideLoading();
+                setButtonBusy(submitBtn, false);
+                showActionPopup('Pendaftaran Berhasil', 'Akun pejabat baru telah didaftarkan.');
+            }, 350);
         }
 
         function togglePasswordVisibility() {
@@ -1127,7 +1187,7 @@
             for (let i = 1; i <= days; i++) {
                 const dStr = `${y}-${String(m + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
                 const isSel = (dStr === selectedDateStr);
-                const hasItem = window.agendas.some(a => cleanDateDisplay(a.tanggal) === dStr);
+                const hasItem = (window.agendas || []).some(a => cleanDateDisplay(a.tanggal) === dStr);
                 strip.innerHTML += `
                     <button type="button" data-date="${dStr}" onclick="selectDatePill('${dStr}')" class="flex-shrink-0 px-3 py-2 rounded-2xl border text-center flex flex-col items-center justify-center min-w-[54px] transition-all duration-200 ${isSel ? 'bg-sky-600 text-white font-black border-sky-600 shadow ring-2 ring-sky-300/60 scale-105' : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'}">
                         <span class="text-[9px] uppercase font-bold">${dayNames[new Date(y, m, i).getDay()].substring(0, 3)}</span>
@@ -1205,6 +1265,104 @@
             return ta - tb;
         }
 
+        // Helper Klasifikasi Arsip & Kode DAS / DIB / DB / DAA
+        function extractKodeKlasifikasi(nomorSurat) {
+            const ns = String(nomorSurat || '').trim();
+            if (!ns || ns === '-' || ns === '001/RKB/2026') return '-';
+            const parts = ns.split('/').map(p => p.trim()).filter(Boolean);
+            if (parts.length === 0) return '-';
+            if (/^[BP]$/i.test(parts[0]) && parts.length > 1) {
+                return `${parts[0].toUpperCase()}/${parts[1]}`;
+            }
+            if (/^[A-Za-z]+$/.test(parts[0]) && parts.length > 1) {
+                return parts[1];
+            }
+            return parts[0];
+        }
+
+        function aiClassifyItem(item) {
+            const text = `${item.judul || ''} ${item.nomorSurat || ''} ${item.tipe || ''}`.toLowerCase();
+            let uraian = 'Undangan & Rapat Koordinasi';
+            if (/kepegawaian|asn|pns|cuti|mutasi|skp|disiplin|apel|diklat/.test(text)) uraian = 'Kepegawaian & Pembinaan ASN';
+            else if (/keuangan|anggaran|dpa|rka|spj|gaji|pajak|hibah/.test(text)) uraian = 'Keuangan & Pengelolaan Anggaran';
+            else if (/kesra|bansos|kesehatan|posyandu|stunting|pendidikan|agama|sosial/.test(text)) uraian = 'Kesejahteraan Rakyat & Sosial';
+            else if (/pemerintahan|rt|rw|lurah|kelurahan|pilkada|pemilu|ktp|pertanahan/.test(text)) uraian = 'Pemerintahan & Kewilayahan';
+            else if (/pembangunan|musrenbang|jalan|drainase|infrastruktur|sampah/.test(text)) uraian = 'Pekerjaan Umum & Pembangunan';
+            else if (/trantib|satpol|keamanan|bencana|damkar|linmas/.test(text)) uraian = 'Keamanan & Ketertiban Umum';
+            else if (/edaran|himbauan|pengumuman|peraturan|keputusan/.test(text)) uraian = 'Kearsipan, Edaran & Ketetapan';
+
+            let kategori = 'DAS';
+            if (item.status === 'selesai') kategori = 'DAA';
+            else if (item.disposisi) kategori = 'DIB';
+            else if (item.tipe === 'Surat Edaran') kategori = 'DB';
+
+            return {
+                kodeKlasifikasi: extractKodeKlasifikasi(item.nomorSurat),
+                kategoriArsip: kategori,
+                nomorBerkas: '1',
+                uraianBerkas: uraian,
+                tingkatPerkembangan: 'Copy'
+            };
+        }
+
+        function getArsipBadgeCode(item) {
+            if (!item) return 'DAS';
+            if (item.status === 'selesai') return 'DAA';
+            if (item.disposisi) return 'DIB';
+            if (item.kategoriArsip) {
+                const k = String(item.kategoriArsip).toUpperCase().trim();
+                if (k === 'DIBS') return 'DIB';
+                if (['DAS', 'DIB', 'DB', 'DAA'].includes(k)) return k;
+            }
+            if (item.tipe === 'Surat Edaran') return 'DB';
+            return 'DAS';
+        }
+
+        function autoFillKodeKlasifikasiForm() {
+            const ns = document.getElementById('f-nomor-surat').value;
+            const el = document.getElementById('f-kode-klasifikasi');
+            if (el) el.value = extractKodeKlasifikasi(ns);
+        }
+
+        function applyAIFormClassification() {
+            const item = {
+                judul: document.getElementById('f-judul').value,
+                nomorSurat: document.getElementById('f-nomor-surat').value,
+                tipe: document.getElementById('f-tipe').value,
+                status: 'terjadwal',
+                disposisi: null
+            };
+            const ai = aiClassifyItem(item);
+            document.getElementById('f-kode-klasifikasi').value = ai.kodeKlasifikasi;
+            document.getElementById('f-kategori-arsip').value = ai.kategoriArsip;
+            document.getElementById('f-nomor-berkas').value = '1';
+            document.getElementById('f-uraian-berkas').value = ai.uraianBerkas;
+            document.getElementById('f-tingkat-perkembangan').value = ai.tingkatPerkembangan;
+        }
+
+        function runAIAutoClassifyAll() {
+            if (!isCurrentUserAdmin()) {
+                showActionPopup('Akses Dibatasi', 'Fitur AI Klasifikasi hanya dapat digunakan oleh Administrator.', false);
+                return;
+            }
+            window.agendas = (window.agendas || []).map(a => {
+                const ai = aiClassifyItem(a);
+                return {
+                    ...a,
+                    kodeKlasifikasi: ai.kodeKlasifikasi,
+                    kategoriArsip: ai.kategoriArsip,
+                    nomorBerkas: '1',
+                    uraianBerkas: ai.uraianBerkas,
+                    tingkatPerkembangan: 'Copy'
+                };
+            });
+            try { localStorage.setItem('rakorbae_cache_agendas', JSON.stringify(window.agendas)); } catch (err) {}
+            renderSuratMasukList();
+            renderAgendas();
+            logActivity('AI Klasifikasi', `Menjalankan klasifikasi otomatis untuk ${window.agendas.length} data surat masuk.`);
+            showActionPopup('AI Klasifikasi Selesai', `Berhasil mengklasifikasikan ${window.agendas.length} data arsip ke format DAS, DIB, DB, dan DAA.`);
+        }
+
         function filterData() {
             return window.agendas.filter(item => {
                 const d = cleanDateDisplay(item.tanggal);
@@ -1213,14 +1371,12 @@
                 else if (currentTabFilter === 'disposisi') matchTab = Boolean(item.disposisi);
                 else if (currentTabFilter === 'selesai') matchTab = (item.status === 'selesai');
 
-                const mYear = currentDisplayedMonthDate.getFullYear();
-                const mMonth = String(currentDisplayedMonthDate.getMonth() + 1).padStart(2, '0');
-                const matchMonth = currentTabFilter === 'all' ? (d.substring(0, 7) === `${mYear}-${mMonth}`) : true;
+                const matchDate = selectedDateStr ? (d === selectedDateStr) : (d.substring(0, 7) === `${currentDisplayedMonthDate.getFullYear()}-${String(currentDisplayedMonthDate.getMonth() + 1).padStart(2, '0')}`);
 
                 const matchPejabat = currentPejabatFilter === 'semua' || String(item.pejabat || '').toLowerCase().includes(currentPejabatFilter.toLowerCase());
                 const q = searchQuery.trim().toLowerCase();
                 const matchSearch = !q || `${item.judul} ${item.tempat} ${item.sector} ${item.nomorSurat} ${item.pejabat}`.toLowerCase().includes(q);
-                return matchTab && matchMonth && matchPejabat && matchSearch;
+                return matchTab && matchDate && matchPejabat && matchSearch;
             });
         }
 
@@ -1274,7 +1430,8 @@
                 }
             });
             if (filtered.length === 0) {
-                grid.innerHTML = `<div class="col-span-full py-16 bg-white/80 dark:bg-slate-900/80 rounded-[2.5rem] border border-slate-200 dark:border-slate-800 text-center text-slate-400 font-bold text-xs">Tidak ada agenda atau surat pada bulan/filter yang dipilih.</div>`;
+                const dateInfo = selectedDateStr ? `pada tanggal <span class="text-sky-600 dark:text-sky-400">${formatArsipDate(selectedDateStr)}</span>` : 'pada bulan/filter yang dipilih';
+                grid.innerHTML = `<div class="col-span-full py-16 bg-white/80 dark:bg-slate-900/80 rounded-[2.5rem] border border-slate-200 dark:border-slate-800 text-center text-slate-400 font-bold text-xs sm:text-sm space-y-2"><i class="fa-regular fa-calendar-xmark text-3xl text-slate-300 dark:text-slate-600 block"></i><div>Tidak ada agenda ${dateInfo}.</div></div>`;
                 return;
             }
             grid.innerHTML = filtered.map(item => {
@@ -1294,9 +1451,14 @@
                     ? `<span class="bg-slate-800/90 text-slate-200 border border-slate-700 text-[9px] font-bold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1"><i class="fa-regular fa-circle-check text-[9px]"></i>Selesai</span>`
                     : `<span class="bg-sky-950/80 text-sky-300 border border-sky-500/30 text-[9px] font-bold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1"><i class="fa-regular fa-clock text-[9px]"></i>Terjadwal</span>`;
                 const dispBox = (item.disposisi && item.disposisi.penerima)
-                    ? `<div class="mt-2.5 bg-amber-500/10 border border-amber-500/50 rounded-xl px-3 py-2.5 text-[11px] font-extrabold text-amber-400 flex items-center gap-1.5">
-                            <i class="fa-solid fa-share-nodes text-[10px]"></i>
-                            <span class="truncate">Disposisi: ${item.disposisi.penerima}</span>
+                    ? `<div class="mt-2.5 bg-amber-500/10 border border-amber-500/50 rounded-xl px-3 py-2.5 text-[11px] font-extrabold text-amber-400 flex items-center justify-between gap-1.5">
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <i class="fa-solid fa-share-nodes text-[10px] flex-shrink-0"></i>
+                                <span class="truncate">Disposisi: ${item.disposisi.penerima}</span>
+                            </div>
+                            ${canCurrentUserDisposisi(item)
+                                ? `<span class="text-[9px] bg-emerald-500/20 text-emerald-500 border border-emerald-500/40 px-1.5 py-0.5 rounded-full flex-shrink-0"><i class="fa-solid fa-unlock mr-0.5"></i>Akses</span>`
+                                : `<span class="text-[9px] bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-300 dark:border-slate-700 px-1.5 py-0.5 rounded-full flex-shrink-0"><i class="fa-solid fa-lock mr-0.5"></i>Terkunci</span>`}
                        </div>`
                     : '';
                 const pdfLabel = item.pdfName || 'Dokumen.pdf';
@@ -1632,46 +1794,55 @@
 
         async function handleFormSubmit(e) {
             e.preventDefault();
-            const tipe = document.getElementById('f-tipe').value;
-            const nomorSurat = document.getElementById('f-nomor-surat').value.trim() || '-';
-            const judul = document.getElementById('f-judul').value.trim();
-            const tempat = document.getElementById('f-tempat').value.trim();
-            const email = document.getElementById('f-email').value.trim();
-            const pakaian = document.getElementById('f-pakaian').value || 'PDH';
-            const kontak = document.getElementById('f-kontak').value || '-';
-            const pejabat = document.getElementById('f-pejabat').value;
-            const sector = document.getElementById('f-sector').value || 'KECAMATAN CINERE';
-            const kodeKlasifikasi = document.getElementById('f-kode-klasifikasi').value || extractKodeKlasifikasi(nomorSurat);
-            const kategoriArsip = document.getElementById('f-kategori-arsip').value || 'DAS';
-            const uraianBerkas = document.getElementById('f-uraian-berkas').value || judul;
-            const tEls = document.querySelectorAll('.f-tanggal-item');
-            const wEls = document.querySelectorAll('.f-waktu-item');
-            const fileObj = await readFileAsBase64(document.getElementById('f-pdf'));
+            if (isProcessingAction) return;
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            setButtonBusy(submitBtn, true, 'Menyimpan...');
+            showLoading('Menyimpan Agenda', 'Mengunggah dokumen & menyinkronkan ke Kalender...');
+            try {
+                const tipe = document.getElementById('f-tipe').value;
+                const nomorSurat = document.getElementById('f-nomor-surat').value.trim() || '-';
+                const judul = document.getElementById('f-judul').value.trim();
+                const tempat = document.getElementById('f-tempat').value.trim();
+                const email = document.getElementById('f-email').value.trim();
+                const pakaian = document.getElementById('f-pakaian').value || 'PDH';
+                const kontak = document.getElementById('f-kontak').value || '-';
+                const pejabat = document.getElementById('f-pejabat').value;
+                const sector = document.getElementById('f-sector').value || 'KECAMATAN CINERE';
+                const kodeKlasifikasi = document.getElementById('f-kode-klasifikasi').value || extractKodeKlasifikasi(nomorSurat);
+                const kategoriArsip = document.getElementById('f-kategori-arsip').value || 'DAS';
+                const uraianBerkas = document.getElementById('f-uraian-berkas').value || judul;
+                const tEls = document.querySelectorAll('.f-tanggal-item');
+                const wEls = document.querySelectorAll('.f-waktu-item');
+                const fileObj = await readFileAsBase64(document.getElementById('f-pdf'));
 
-            for (let i = 0; i < tEls.length; i++) {
-                const newAgenda = {
-                    action: 'create_agenda',
-                    syncCalendar: true,
-                    calendarEmail: email,
-                    driveFolderId: GOOGLE_DRIVE_FOLDER_ID,
-                    driveFolderName: GOOGLE_DRIVE_FOLDER_NAME,
-                    id: 'RKB-' + Math.floor(1000 + Math.random() * 9000),
-                    tipe, nomorSurat, judul,
-                    tanggal: cleanDateDisplay(tEls[i].value),
-                    waktu: formatTimeWib(wEls[i].value),
-                    tempat, email, pakaian, kontak, pejabat, sector,
-                    status: 'terjadwal', disposisi: null, laporan: null,
-                    pdfName: fileObj ? fileObj.fileName : 'Dokumen.pdf',
-                    pdfUpload: fileObj || null,
-                    kodeKlasifikasi, kategoriArsip, nomorBerkas: '1', uraianBerkas, tingkatPerkembangan: 'Copy'
-                };
-                window.agendas.unshift(newAgenda);
-                sendToGoogleBackend(newAgenda);
-                logActivity('Tambah Agenda', `Menambahkan "${judul}" (${nomorSurat}) untuk tanggal ${newAgenda.tanggal}, sinkron Kalender (${email}) & Drive ${GOOGLE_DRIVE_FOLDER_NAME}.`);
+                for (let i = 0; i < tEls.length; i++) {
+                    const newAgenda = {
+                        action: 'create_agenda',
+                        syncCalendar: true,
+                        calendarEmail: email,
+                        driveFolderId: GOOGLE_DRIVE_FOLDER_ID,
+                        driveFolderName: GOOGLE_DRIVE_FOLDER_NAME,
+                        id: 'RKB-' + Math.floor(1000 + Math.random() * 9000),
+                        tipe, nomorSurat, judul,
+                        tanggal: cleanDateDisplay(tEls[i].value),
+                        waktu: formatTimeWib(wEls[i].value),
+                        tempat, email, pakaian, kontak, pejabat, sector,
+                        status: 'terjadwal', disposisi: null, laporan: null,
+                        pdfName: fileObj ? fileObj.fileName : 'Dokumen.pdf',
+                        pdfUpload: fileObj || null,
+                        kodeKlasifikasi, kategoriArsip, nomorBerkas: '1', uraianBerkas, tingkatPerkembangan: 'Copy'
+                    };
+                    window.agendas.unshift(newAgenda);
+                    sendToGoogleBackend(newAgenda);
+                    logActivity('Tambah Agenda', `Menambahkan "${judul}" (${nomorSurat}) untuk tanggal ${newAgenda.tanggal}, sinkron Kalender (${email}) & Drive ${GOOGLE_DRIVE_FOLDER_NAME}.`);
+                }
+                closeFormModal();
+                renderAgendas();
+                showActionPopup('Berhasil & Disinkronkan!', `Agenda disimpan, disinkronkan ke Google Calendar (${email}), dan dokumen diarahkan ke Google Drive folder ${GOOGLE_DRIVE_FOLDER_NAME}.`);
+            } finally {
+                hideLoading();
+                setButtonBusy(submitBtn, false);
             }
-            closeFormModal();
-            renderAgendas();
-            showActionPopup('Berhasil & Disinkronkan!', `Agenda disimpan, disinkronkan ke Google Calendar (${email}), dan dokumen diarahkan ke Google Drive folder ${GOOGLE_DRIVE_FOLDER_NAME}.`);
         }
 
         function openDetailModal(id) {
@@ -1709,9 +1880,22 @@
             }
 
             const isAdmin = isCurrentUserAdmin();
+            const canDisp = canCurrentUserDisposisi(item);
             document.getElementById('btn-admin-save').classList.toggle('hidden', !isAdmin);
             document.getElementById('btn-admin-delete').classList.toggle('hidden', !isAdmin);
-            document.getElementById('btn-admin-disp').classList.toggle('hidden', item.status === 'selesai');
+            const dispBtn = document.getElementById('btn-admin-disp');
+            if (dispBtn) {
+                dispBtn.classList.toggle('hidden', item.status === 'selesai' || !canDisp);
+            }
+            const dispLockNote = document.getElementById('mdetail-disposisi-lock-note');
+            if (dispLockNote) dispLockNote.remove();
+            if (item.status !== 'selesai' && !canDisp && item.disposisi && item.disposisi.penerima) {
+                const note = document.createElement('div');
+                note.id = 'mdetail-disposisi-lock-note';
+                note.className = 'w-full py-2 px-3 bg-slate-800/80 text-slate-300 font-bold text-[11px] rounded-xl border border-slate-700 flex items-center justify-center gap-1.5';
+                note.innerHTML = `<i class="fa-solid fa-lock text-amber-400"></i><span>Disposisi terkunci (khusus ${item.disposisi.penerima})</span>`;
+                if (dispBtn && dispBtn.parentNode) dispBtn.parentNode.insertBefore(note, dispBtn.nextSibling);
+            }
             document.querySelectorAll('.admin-editable-field').forEach(el => {
                 if (isAdmin) { el.removeAttribute('readonly'); el.removeAttribute('disabled'); el.classList.remove('bg-slate-100'); }
                 else { el.setAttribute('readonly', 'true'); el.setAttribute('disabled', 'true'); el.classList.add('bg-slate-100'); }
@@ -1722,48 +1906,63 @@
         function closeDetailModal() { document.getElementById('modal-detail-agenda').classList.add('hidden'); }
 
         async function saveAdminAgendaChanges() {
+            if (isProcessingAction) return;
+            if (!isCurrentUserAdmin()) {
+                showActionPopup('Akses Dibatasi', 'Fitur edit detail agenda hanya tersedia untuk akun Administrator.', false);
+                return;
+            }
             const item = window.agendas.find(a => a.id === selectedAgendaId);
             if (!item) return;
-            item.tipe = document.getElementById('edit-f-tipe').value;
-            item.nomorSurat = document.getElementById('edit-f-nomor-surat').value;
-            item.judul = document.getElementById('edit-f-judul').value;
-            item.tanggal = cleanDateDisplay(document.getElementById('edit-f-tanggal').value);
-            item.waktu = formatTimeWib(document.getElementById('edit-f-waktu').value);
-            item.tempat = document.getElementById('edit-f-tempat').value;
-            const editPejabatSel = document.getElementById('edit-f-pejabat-dropdown');
-            if (editPejabatSel && editPejabatSel.value) {
-                const parts = editPejabatSel.value.split('|');
-                if (parts[0]) item.pejabat = parts[0];
-                if (parts[1]) item.email = parts[1];
-            }
-            item.pakaian = document.getElementById('edit-f-pakaian').value;
-            item.sector = document.getElementById('edit-f-sector').value;
-            item.kontak = document.getElementById('edit-f-kontak').value;
-            item.kodeKlasifikasi = extractKodeKlasifikasi(item.nomorSurat);
+            const saveBtn = document.getElementById('btn-admin-save');
+            setButtonBusy(saveBtn, true, 'Menyimpan...');
+            showLoading('Menyimpan Perubahan', 'Memperbarui detail agenda & menyinkronkan...');
+            try {
+                item.tipe = document.getElementById('edit-f-tipe').value;
+                item.nomorSurat = document.getElementById('edit-f-nomor-surat').value;
+                item.judul = document.getElementById('edit-f-judul').value;
+                item.tanggal = cleanDateDisplay(document.getElementById('edit-f-tanggal').value);
+                item.waktu = formatTimeWib(document.getElementById('edit-f-waktu').value);
+                item.tempat = document.getElementById('edit-f-tempat').value;
+                const editPejabatSel = document.getElementById('edit-f-pejabat-dropdown');
+                if (editPejabatSel && editPejabatSel.value) {
+                    const parts = editPejabatSel.value.split('|');
+                    if (parts[0]) item.pejabat = parts[0];
+                    if (parts[1]) item.email = parts[1];
+                }
+                item.pakaian = document.getElementById('edit-f-pakaian').value;
+                item.sector = document.getElementById('edit-f-sector').value;
+                item.kontak = document.getElementById('edit-f-kontak').value;
+                item.kodeKlasifikasi = extractKodeKlasifikasi(item.nomorSurat);
 
-            const fileObj = await readFileAsBase64(document.getElementById('edit-f-pdf'));
-            if (fileObj) {
-                item.pdfName = fileObj.fileName;
-                item.pdfUpload = fileObj;
+                const fileObj = await readFileAsBase64(document.getElementById('edit-f-pdf'));
+                if (fileObj) {
+                    item.pdfName = fileObj.fileName;
+                    item.pdfUpload = fileObj;
+                }
+                const payload = {
+                    ...item,
+                    action: 'update_agenda',
+                    syncCalendar: true,
+                    calendarEmail: item.email,
+                    driveFolderId: GOOGLE_DRIVE_FOLDER_ID,
+                    driveFolderName: GOOGLE_DRIVE_FOLDER_NAME
+                };
+                sendToGoogleBackend(payload);
+                logActivity('Edit Agenda', `Memperbarui detail agenda "${item.judul}" (${item.id}), sinkron Kalender (${item.email}) & Drive ${GOOGLE_DRIVE_FOLDER_NAME}.`);
+                closeDetailModal();
+                renderAgendas();
+                showActionPopup('Perubahan Disimpan', `Detail agenda berhasil diperbarui dan disinkronkan ke Kalender (${item.email}) & Google Drive.`);
+            } finally {
+                hideLoading();
+                setButtonBusy(saveBtn, false);
             }
-            const payload = {
-                ...item,
-                action: 'update_agenda',
-                syncCalendar: true,
-                calendarEmail: item.email,
-                driveFolderId: GOOGLE_DRIVE_FOLDER_ID,
-                driveFolderName: GOOGLE_DRIVE_FOLDER_NAME
-            };
-            sendToGoogleBackend(payload);
-            logActivity('Edit Agenda', `Memperbarui detail agenda "${item.judul}" (${item.id}), sinkron Kalender (${item.email}) & Drive ${GOOGLE_DRIVE_FOLDER_NAME}.`);
-            closeDetailModal();
-            renderAgendas();
-            showActionPopup('Perubahan Disimpan', `Detail agenda berhasil diperbarui dan disinkronkan ke Kalender (${item.email}) & Google Drive.`);
         }
 
         function markAgendaFinished() {
+            if (isProcessingAction) return;
             const item = window.agendas.find(a => a.id === selectedAgendaId);
             if (!item) return;
+            showLoading('Menyimpan Laporan', 'Menandai agenda sebagai Selesai (DAA)...');
             item.status = 'selesai';
             item.kategoriArsip = 'DAA';
             const lap = document.getElementById('edit-f-laporan').value.trim();
@@ -1777,26 +1976,39 @@
             logActivity('Agenda Selesai', `Menandai "${item.judul}" (${item.id}) sebagai Selesai (DAA).`);
             closeDetailModal();
             renderAgendas();
-            showActionPopup('Agenda Selesai', 'Status diubah menjadi Selesai dan masuk ke DAA.');
+            setTimeout(() => {
+                hideLoading();
+                showActionPopup('Agenda Selesai', 'Status diubah menjadi Selesai dan masuk ke DAA.');
+            }, 300);
         }
 
         function deleteCurrentAgenda() {
+            if (isProcessingAction) return;
             if (!isCurrentUserAdmin()) {
                 showActionPopup('Akses Dibatasi', 'Hanya Administrator yang dapat menghapus agenda.', false);
                 return;
             }
             const idx = window.agendas.findIndex(a => a.id === selectedAgendaId);
             if (idx === -1) return;
+            showLoading('Menghapus Agenda', 'Menghapus data agenda dari sistem...');
             const item = window.agendas[idx];
             window.agendas.splice(idx, 1);
             sendToGoogleBackend({ action: 'delete_agenda', id: item.id });
             logActivity('Hapus Agenda', `Menghapus agenda "${item.judul}" (${item.id}).`);
             closeDetailModal();
             renderAgendas();
-            showActionPopup('Berhasil Dihapus', 'Agenda telah dihapus dari sistem.');
+            setTimeout(() => {
+                hideLoading();
+                showActionPopup('Berhasil Dihapus', 'Agenda telah dihapus dari sistem.');
+            }, 300);
         }
 
         function openDisposisiModalCurrent() {
+            const item = window.agendas.find(a => a.id === selectedAgendaId);
+            if (!canCurrentUserDisposisi(item)) {
+                showActionPopup('Fitur Terkunci', 'Fitur disposisi hanya dapat diakses oleh akun pejabat yang mendapatkan agenda/disposisi ini.', false);
+                return;
+            }
             closeDetailModal();
             renderSubordinateOptions();
             document.getElementById('container-disposisi-lanjutan').innerHTML = '';
@@ -1810,7 +2022,7 @@
             const taken = getSelectedDisposisiValues();
             const availableUsers = allCandidates.filter(u => !taken.has(`${u.fullname}|${u.email}`.toLowerCase()));
             if (availableUsers.length === 0) {
-                showActionPopup('Tidak Ada Pejabat Tersisa', 'Semua akun pejabat dari Bawahan_Disposisi_RaKorBae sudah ditambahkan ke daftar disposisi.', false);
+                showActionPopup('Tidak Ada Pejabat Tersisa', 'Semua akun pejabat sudah ditambahkan ke daftar disposisi.', false);
                 return;
             }
             const div = document.createElement('div');
@@ -1822,8 +2034,16 @@
 
         function handleDisposisiSubmit(e) {
             e.preventDefault();
+            if (isProcessingAction) return;
             const item = window.agendas.find(a => a.id === selectedAgendaId);
             if (!item) return;
+            if (!canCurrentUserDisposisi(item)) {
+                showActionPopup('Fitur Terkunci', 'Anda tidak memiliki akses untuk mengubah atau menambah disposisi pada agenda ini.', false);
+                return;
+            }
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            setButtonBusy(submitBtn, true, 'Mengirim...');
+            showLoading('Menyimpan Disposisi', 'Meneruskan disposisi & menyinkronkan ke Google Calendar...');
             const mainParts = String(document.getElementById('disp-penerima').value || '').split('|');
             const mainName = (mainParts[0] || '').trim();
             const emailVal = String(document.getElementById('disp-email').value || mainParts[1] || '').trim();
@@ -1854,7 +2074,11 @@
             logActivity('Disposisi', `Mendisposisikan "${item.judul}" (${item.id}) kepada ${penerimaGabung} (Kalender: ${allEmails.join(', ')}).`);
             closeDisposisiModal();
             renderAgendas();
-            showActionPopup('Disposisi Disimpan & Disinkronkan', `Agenda berhasil didisposisikan kepada ${penerimaGabung} dan dikirim ke Google Calendar:\n${allEmails.join('\n')}`);
+            setTimeout(() => {
+                hideLoading();
+                setButtonBusy(submitBtn, false);
+                showActionPopup('Disposisi Disimpan & Disinkronkan', `Agenda berhasil didisposisikan kepada ${penerimaGabung} dan dikirim ke Google Calendar:\n${allEmails.join('\n')}`);
+            }, 350);
         }
 
         function copyTextSafe(text) {
@@ -1931,68 +2155,22 @@ https://rakorbae.vercel.app`;
             );
         }
 
-        function copyTextSafe(text) {
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                return navigator.clipboard.writeText(text).catch(() => {});
-            }
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            document.body.appendChild(ta);
-            ta.select();
-            try { document.execCommand('copy'); } catch (e) {}
-            document.body.removeChild(ta);
-            return Promise.resolve();
-        }
-
-        function openDriveFolderSafe() {
-            copyTextSafe(GOOGLE_DRIVE_FOLDER_URL);
-            window.open(GOOGLE_DRIVE_FOLDER_URL, '_blank', 'noopener,noreferrer');
-            showActionPopup('Google Drive RaKorBae_Storage_2026', `Folder penyimpanan dibuka di tab baru & tautan disalin:\n${GOOGLE_DRIVE_FOLDER_URL}`);
-        }
-
-        function sendWhatsAppAgendaDirect() {
-            const item = window.agendas.find(a => a.id === selectedAgendaId);
-            if (!item) return;
-            const penerimaDisp = (item.disposisi && item.disposisi.penerima) ? item.disposisi.penerima : '-';
-            const instruksiDisp = (item.disposisi && item.disposisi.catatan) ? `"${item.disposisi.catatan}"` : '-';
-
-            const text =
-`📌 AGENDA / SURAT - RAKORBAE
-
-📝 Tipe: ${item.tipe || '-'}
-📄 Nomor Surat: ${item.nomorSurat || '-'}
-📄 Perihal: ${item.judul || '-'}
-📅 Hari/Tgl: ${cleanDateDisplay(item.tanggal)}
-⏰ Waktu: ${formatTimeWib(item.waktu)}
-📍 Tempat: ${item.tempat || '-'}
-👔 Pakaian: ${item.pakaian || '-'}
-👥 Dihadiri: ${item.pejabat || '-'}
-🏢 Penyelenggara: ${item.sector || '-'}
-📞 Kontak: ${item.kontak || '-'}
-
---- DISPOSISI / DELEGASI ---
-👉 Kepada: ${penerimaDisp}
-💬 Instruksi: ${instruksiDisp}
-
-🌐 Akses Portal RaKorBae:
-https://rakorbae.vercel.app`;
-
-            copyTextSafe(text);
-            const waUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
-            window.open(waUrl, '_blank', 'noopener,noreferrer');
-            logActivity('Kirim WhatsApp', `Membuka WhatsApp API untuk agenda "${item.judul}" (${item.id}).`);
-            showActionPopup('WhatsApp API Terhubung', 'Pesan telah diformat, disalin ke clipboard, dan diarahkan ke WhatsApp.');
-        }
-
         function sendToGoogleBackend(data) {
             if (!APPS_SCRIPT_WEB_APP_URL || APPS_SCRIPT_WEB_APP_URL.includes('YOUR_SCRIPT')) return;
             fetch(APPS_SCRIPT_WEB_APP_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }).catch(() => {});
         }
 
-        function manualSyncDatabase() { loadAgendasFromGoogleSheets(false); }
+        function manualSyncDatabase() {
+            if (isProcessingAction) return;
+            showLoading('Menyinkronkan Data', 'Memperbarui daftar agenda & pejabat...');
+            loadAgendasFromGoogleSheets(false);
+        }
 
         function loadAgendasFromGoogleSheets(silent = false) {
-            if (!APPS_SCRIPT_WEB_APP_URL || APPS_SCRIPT_WEB_APP_URL.includes('YOUR_SCRIPT')) return;
+            if (!APPS_SCRIPT_WEB_APP_URL || APPS_SCRIPT_WEB_APP_URL.includes('YOUR_SCRIPT')) {
+                if (!silent) hideLoading();
+                return;
+            }
             fetch(APPS_SCRIPT_WEB_APP_URL)
                 .then(res => res.json())
                 .then(resData => {
@@ -2004,47 +2182,60 @@ https://rakorbae.vercel.app`;
                                 waktu: formatTimeWib(item.waktu),
                                 kodeKlasifikasi: extractKodeKlasifikasi(item.nomorSurat)
                             }));
+                            try { localStorage.setItem('rakorbae_cache_agendas', JSON.stringify(window.agendas)); } catch (err) {}
                         }
                         const mergedUsers = [];
                         const seen = new Set();
                         const addIfUnique = (u) => {
                             if (!u || !u.fullname) return;
-                            const roleStr = String(u.role || '').toLowerCase();
-                            const userStr = String(u.username || '').toLowerCase();
-                            const nameStr = String(u.fullname || '').toLowerCase();
                             const key = String(u.email || u.username || u.fullname).toLowerCase().trim();
                             if (seen.has(key)) return;
-                            if (roleStr === 'admin' || roleStr === 'superadmin' || userStr === 'admin' || nameStr.includes('administrator')) return;
                             seen.add(key);
                             mergedUsers.push(u);
                         };
-                        // Ambil data pejabat utama khusus dari sheet Users_RaKorBae
+                        // Ambil seluruh data akun (termasuk admin & pejabat) dari sheet Users_RaKorBae untuk login
+                        // Akun admin tetap disembunyikan dari filter/dropdown melalui getEligiblePejabatFromUsers()
                         if (Array.isArray(resData.users)) resData.users.forEach(addIfUnique);
                         if (mergedUsers.length > 0) {
-                            const localAdmins = window.registeredUsers.filter(u => String(u.role || '').toLowerCase() === 'admin' || String(u.username || '').toLowerCase() === 'admin');
-                            window.registeredUsers = [...localAdmins, ...mergedUsers];
+                            window.registeredUsers = mergedUsers;
+                            try { localStorage.setItem('rakorbae_cache_users', JSON.stringify(mergedUsers)); } catch (err) {}
+                            // Sinkronkan ulang akun aktif dengan data terbaru dari Users_RaKorBae
+                            if (currentUser) {
+                                const synced = syncUserFromDatabase(currentUser);
+                                if (synced) {
+                                    currentUser = synced;
+                                    currentRole = synced.role || (String(synced.username || '').toLowerCase() === 'admin' ? 'admin' : 'pejabat');
+                                    try {
+                                        localStorage.setItem('rakorbae_active_user', JSON.stringify(currentUser));
+                                        localStorage.setItem('rakorbae_active_role', currentRole);
+                                    } catch (err) {}
+                                    switchRole(currentRole);
+                                }
+                            }
                         }
 
                         // Ambil data bawahan disposisi khusus dari sheet Bawahan_Disposisi_RaKorBae
                         if (Array.isArray(resData.bawahan)) {
                             window.bawahanDisposisi = resData.bawahan;
+                            try { localStorage.setItem('rakorbae_cache_bawahan', JSON.stringify(window.bawahanDisposisi)); } catch (err) {}
                         } else if (Array.isArray(resData.bawahanDisposisi)) {
                             window.bawahanDisposisi = resData.bawahanDisposisi;
+                            try { localStorage.setItem('rakorbae_cache_bawahan', JSON.stringify(window.bawahanDisposisi)); } catch (err) {}
                         }
 
                         renderSubordinateOptions();
                         renderAgendas();
                         if (!document.getElementById('modal-surat-masuk').classList.contains('hidden')) renderSuratMasukList();
                         if (!silent) {
-                            logActivity('Sinkronisasi', `Sinkronisasi berhasil: ${window.agendas.length} agenda, ${mergedUsers.length} pejabat (Users_RaKorBae), & ${window.bawahanDisposisi.length} bawahan (Bawahan_Disposisi_RaKorBae).`);
-                            showActionPopup('Sinkronisasi Sukses', 'Data agenda, Users_RaKorBae, dan Bawahan_Disposisi_RaKorBae berhasil disinkronkan.');
+                            logActivity('Sinkronisasi', `Sinkronisasi berhasil: ${window.agendas.length} agenda & ${mergedUsers.length} akun pejabat diperbarui.`);
                         }
                     }
+                    if (!silent) hideLoading();
                 })
                 .catch(() => {
                     if (!silent) {
-                        logActivity('Sinkronisasi', 'Gagal terhubung ke Google Sheets, menampilkan data lokal.');
-                        showActionPopup('Sinkronisasi Offline', 'Menampilkan data lokal sementara. Periksa koneksi internet atau URL Apps Script.', false);
+                        hideLoading();
+                        logActivity('Sinkronisasi', 'Gagal terhubung ke server, menampilkan data lokal.');
                     }
                 });
         }
