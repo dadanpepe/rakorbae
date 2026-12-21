@@ -219,36 +219,40 @@
 
     <!-- Top Navigation Header -->
     <header class="bg-slate-900/95 backdrop-blur-md text-white sticky top-0 z-40 border-b border-slate-800 shadow-lg">
-        <div class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-14 sm:h-20">
+        <div class="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 py-2 sm:py-0">
+            <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 min-h-[3.5rem] sm:h-20">
                 <div class="flex items-center space-x-2 sm:space-x-3 min-w-0">
-                    <div class="w-9 h-9 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-tr from-sky-500 via-blue-600 to-indigo-600 flex items-center justify-center font-black text-white text-xs sm:text-lg shadow-lg flex-shrink-0">RkB</div>
+                    <div class="w-8 h-8 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-tr from-sky-500 via-blue-600 to-indigo-600 flex items-center justify-center font-black text-white text-xs sm:text-lg shadow-lg flex-shrink-0">RkB</div>
                     <div class="min-w-0">
                         <h1 class="font-black text-xs sm:text-xl leading-tight truncate">RaKorBae</h1>
                         <p class="text-[9px] text-slate-400 font-medium hidden md:block">Portal Agenda & Surat Kedinasan Terpadu</p>
                     </div>
                 </div>
                 <div class="flex items-center space-x-1 sm:space-x-2.5 flex-shrink-0">
-                    <div class="hidden lg:flex items-center space-x-2 bg-slate-800/80 text-sky-400 px-3.5 py-2 rounded-2xl border border-slate-700 text-xs font-mono font-bold">
+                    <div class="hidden sm:flex items-center space-x-1.5 sm:space-x-2 bg-slate-800/80 text-sky-400 px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-2xl border border-slate-700 text-[10px] sm:text-xs font-mono font-bold whitespace-nowrap">
                         <i class="fa-regular fa-clock text-amber-400 animate-pulse"></i>
                         <span id="live-realtime-clock">Memuat Waktu...</span>
                     </div>
-                    <div class="bg-slate-800/90 px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-2xl border border-slate-700 text-[9px] sm:text-xs flex items-center space-x-1.5 max-w-[110px] sm:max-w-[180px] truncate">
-                        <div class="w-5 h-5 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center flex-shrink-0 text-[10px]"><i class="fa-solid fa-user-check"></i></div>
+                    <div class="bg-slate-800/90 px-2 py-1 sm:px-3.5 sm:py-2 rounded-2xl border border-slate-700 text-[10px] sm:text-xs flex items-center space-x-1.5 max-w-[125px] sm:max-w-[180px] truncate">
+                        <div class="w-4 h-4 sm:w-5 sm:h-5 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center flex-shrink-0 text-[9px] sm:text-[10px]"><i class="fa-solid fa-user-check"></i></div>
                         <span id="user-display-badge" class="font-bold text-slate-200 truncate">PEJABAT</span>
                     </div>
-                    <button type="button" onclick="toggleDarkMode()" id="btn-theme-toggle" class="bg-slate-800 hover:bg-slate-700 text-amber-400 p-2 sm:px-3 sm:py-2 rounded-2xl text-xs font-black border border-slate-700 flex items-center space-x-1.5">
-                        <i id="theme-icon" class="fa-solid fa-moon text-xs"></i><span class="hidden md:inline">Mode</span>
+                    <button type="button" onclick="toggleDarkMode()" id="btn-theme-toggle" title="Mode" aria-label="Mode" class="group bg-slate-800 hover:bg-slate-700 text-amber-400 p-1.5 sm:px-3 sm:py-2 rounded-xl sm:rounded-2xl text-xs font-black border border-slate-700 flex items-center transition-all duration-200">
+                        <i id="theme-icon" class="fa-solid fa-moon text-xs flex-shrink-0"></i><span class="max-w-0 overflow-hidden opacity-0 whitespace-nowrap group-hover:max-w-[80px] group-hover:opacity-100 group-hover:ml-1.5 group-focus-visible:max-w-[80px] group-focus-visible:opacity-100 group-focus-visible:ml-1.5 transition-all duration-200">Mode</span>
                     </button>
-                    <button type="button" id="d-btn-activity-logs" onclick="openActivityLogsModal()" class="bg-slate-800 hover:bg-slate-700 text-sky-400 p-2 sm:px-3 sm:py-2 rounded-2xl text-xs font-black border border-slate-700 flex items-center space-x-1.5">
-                        <i class="fa-solid fa-clock-rotate-left text-xs"></i><span class="hidden md:inline">Log Aktivitas</span>
+                    <button type="button" id="d-btn-activity-logs" onclick="openActivityLogsModal()" title="Log Aktivitas" aria-label="Log Aktivitas" class="group bg-slate-800 hover:bg-slate-700 text-sky-400 p-1.5 sm:px-3 sm:py-2 rounded-xl sm:rounded-2xl text-xs font-black border border-slate-700 flex items-center transition-all duration-200">
+                        <i class="fa-solid fa-clock-rotate-left text-xs flex-shrink-0"></i><span class="max-w-0 overflow-hidden opacity-0 whitespace-nowrap group-hover:max-w-[120px] group-hover:opacity-100 group-hover:ml-1.5 group-focus-visible:max-w-[120px] group-focus-visible:opacity-100 group-focus-visible:ml-1.5 transition-all duration-200">Log Aktivitas</span>
                     </button>
-                    <button type="button" id="d-btn-manual-sync" onclick="manualSyncDatabase()" class="bg-amber-500 hover:bg-amber-600 text-white p-2 sm:px-3 sm:py-2 rounded-2xl text-xs font-black shadow flex items-center space-x-1.5">
-                        <i class="fa-solid fa-rotate text-xs"></i><span class="hidden md:inline">Sinkron</span>
+                    <button type="button" id="d-btn-manual-sync" onclick="manualSyncDatabase()" title="Sinkron" aria-label="Sinkron" class="group bg-amber-500 hover:bg-amber-600 text-white p-1.5 sm:px-3 sm:py-2 rounded-xl sm:rounded-2xl text-xs font-black shadow flex items-center transition-all duration-200">
+                        <i class="fa-solid fa-rotate text-xs flex-shrink-0"></i><span class="max-w-0 overflow-hidden opacity-0 whitespace-nowrap group-hover:max-w-[90px] group-hover:opacity-100 group-hover:ml-1.5 group-focus-visible:max-w-[90px] group-focus-visible:opacity-100 group-focus-visible:ml-1.5 transition-all duration-200">Sinkron</span>
                     </button>
-                    <button type="button" onclick="openLogoutModal()" class="bg-rose-500/15 hover:bg-rose-600 text-rose-300 hover:text-white p-2 sm:px-3 sm:py-2 rounded-2xl text-xs font-black border border-rose-500/30 flex items-center space-x-1.5">
-                        <i class="fa-solid fa-power-off text-xs"></i><span class="hidden md:inline">Keluar</span>
+                    <button type="button" onclick="openLogoutModal()" title="Keluar" aria-label="Keluar" class="group bg-rose-500/15 hover:bg-rose-600 text-rose-300 hover:text-white p-1.5 sm:px-3 sm:py-2 rounded-xl sm:rounded-2xl text-xs font-black border border-rose-500/30 flex items-center transition-all duration-200">
+                        <i class="fa-solid fa-power-off text-xs flex-shrink-0"></i><span class="max-w-0 overflow-hidden opacity-0 whitespace-nowrap group-hover:max-w-[90px] group-hover:opacity-100 group-hover:ml-1.5 group-focus-visible:max-w-[90px] group-focus-visible:opacity-100 group-focus-visible:ml-1.5 transition-all duration-200">Keluar</span>
                     </button>
+                </div>
+                <div class="flex sm:hidden w-full items-center justify-center space-x-1.5 bg-slate-800/80 text-sky-400 px-2.5 py-1 rounded-xl border border-slate-700 text-[10px] font-mono font-bold">
+                    <i class="fa-regular fa-clock text-amber-400"></i>
+                    <span id="live-realtime-clock-mobile">Memuat Waktu...</span>
                 </div>
             </div>
         </div>
@@ -260,47 +264,47 @@
     </div>
 
     <!-- MAIN CONTENT -->
-    <main id="main-content" class="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 py-4 sm:py-8 flex-1 w-full space-y-4 sm:space-y-6">
-        <div class="bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl rounded-[2.5rem] p-4 sm:p-7 shadow-lg border border-slate-200/80 dark:border-slate-800 space-y-4 sm:space-y-5">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+    <main id="main-content" class="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 py-3.5 sm:py-8 flex-1 w-full space-y-4 sm:space-y-6">
+        <div class="bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl rounded-[1.75rem] sm:rounded-[2.5rem] p-3.5 sm:p-7 shadow-lg border border-slate-200/80 dark:border-slate-800 space-y-3.5 sm:space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3.5">
                 <h2 class="text-sm sm:text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
-                    <div class="w-8 h-8 rounded-xl bg-sky-100 dark:bg-sky-950 text-sky-600 flex items-center justify-center text-xs"><i class="fa-solid fa-calendar-day"></i></div>
+                    <div class="w-8 h-8 rounded-xl bg-sky-100 dark:bg-sky-950 text-sky-600 flex items-center justify-center text-xs flex-shrink-0"><i class="fa-solid fa-calendar-day"></i></div>
                     <span>Informasi Agenda & Surat Kedinasan</span>
                 </h2>
-                <div class="flex flex-wrap items-center gap-2 no-print">
-                    <button type="button" id="d-btn-surat-masuk" onclick="openSuratMasukModal()" class="bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white px-3.5 py-2 rounded-2xl font-black text-xs shadow flex items-center space-x-1.5"><i class="fa-solid fa-book-open"></i><span>Arsip & Surat Masuk</span></button>
-                    <button type="button" id="d-btn-add-agenda" onclick="openFormModal()" class="bg-gradient-to-r from-sky-600 to-blue-700 hover:from-sky-700 hover:to-blue-800 text-white px-3.5 py-2 rounded-2xl font-black text-xs shadow flex items-center space-x-1.5"><i class="fa-solid fa-plus"></i><span>Tambah Agenda</span></button>
-                    <button type="button" onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white px-3.5 py-2 rounded-2xl font-black text-xs shadow flex items-center space-x-1.5"><i class="fa-solid fa-print"></i><span>Cetak</span></button>
+                <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 no-print">
+                    <button type="button" id="d-btn-surat-masuk" onclick="openSuratMasukModal()" class="bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white px-3 py-2.5 sm:px-3.5 sm:py-2 rounded-xl sm:rounded-2xl font-black text-[11px] sm:text-xs shadow flex items-center justify-center space-x-1.5"><i class="fa-solid fa-book-open"></i><span>Arsip & Surat Masuk</span></button>
+                    <button type="button" id="d-btn-add-agenda" onclick="openFormModal()" class="bg-gradient-to-r from-sky-600 to-blue-700 hover:from-sky-700 hover:to-blue-800 text-white px-3 py-2.5 sm:px-3.5 sm:py-2 rounded-xl sm:rounded-2xl font-black text-[11px] sm:text-xs shadow flex items-center justify-center space-x-1.5"><i class="fa-solid fa-plus"></i><span>Tambah Agenda</span></button>
+                    <button type="button" onclick="window.print()" class="col-span-2 sm:col-span-1 bg-slate-800 hover:bg-slate-900 text-white px-3 py-2 sm:px-3.5 sm:py-2 rounded-xl sm:rounded-2xl font-black text-[11px] sm:text-xs shadow flex items-center justify-center space-x-1.5"><i class="fa-solid fa-print"></i><span>Cetak</span></button>
                 </div>
             </div>
 
             <!-- Filters -->
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
-                <div class="md:col-span-4 bg-slate-50/80 dark:bg-slate-800/80 p-2.5 rounded-2xl border border-slate-200/80 dark:border-slate-700 flex items-center space-x-2">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 sm:gap-3 items-center">
+                <div class="md:col-span-4 bg-slate-50/80 dark:bg-slate-800/80 p-2 sm:p-2.5 rounded-xl sm:rounded-2xl border border-slate-200/80 dark:border-slate-700 flex items-center space-x-2">
                     <div class="w-7 h-7 rounded-xl bg-amber-100 dark:bg-amber-950 text-amber-600 flex items-center justify-center text-xs flex-shrink-0"><i class="fa-solid fa-user-tie"></i></div>
-                    <select id="d-pejabat-filter" onchange="handlePejabatFilterChange(this.value)" class="bg-transparent text-slate-800 dark:text-slate-200 text-xs font-bold rounded-xl px-2 py-1.5 border-0 w-full focus:outline-none cursor-pointer">
+                    <select id="d-pejabat-filter" onchange="handlePejabatFilterChange(this.value)" class="bg-transparent text-slate-800 dark:text-slate-200 text-xs font-bold rounded-xl px-1.5 py-1.5 border-0 w-full focus:outline-none cursor-pointer">
                         <option value="semua">Semua Akun Pejabat</option>
                     </select>
                 </div>
                 <div class="md:col-span-4 relative">
-                    <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                    <input type="text" id="d-search-input" onkeyup="handleSearch(this.value)" placeholder="Cari acara, tempat, atau instansi..." class="w-full pl-10 pr-4 py-3 bg-slate-50/80 border border-slate-200/80 rounded-2xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-sky-500/50">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                    <input type="text" id="d-search-input" onkeyup="handleSearch(this.value)" placeholder="Cari acara, tempat, atau instansi..." class="w-full pl-9 pr-3.5 py-2.5 sm:py-3 bg-slate-50/80 border border-slate-200/80 rounded-xl sm:rounded-2xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-sky-500/50">
                 </div>
-                <div class="md:col-span-4 flex items-center gap-1.5 bg-slate-100/80 dark:bg-slate-800/80 p-1.5 rounded-2xl text-[10px] sm:text-[11px] font-black border border-slate-200/60 dark:border-slate-700">
-                    <button type="button" onclick="setTabFilter('all')" id="d-tab-all" title="Semua" class="flex-1 py-2 px-2.5 rounded-xl bg-sky-600 text-white shadow text-center flex items-center justify-center gap-1.5 transition-all">
-                        <i class="fa-solid fa-layer-group text-xs"></i>
+                <div class="md:col-span-4 grid grid-cols-4 gap-1 bg-slate-100/80 dark:bg-slate-800/80 p-1 rounded-xl sm:rounded-2xl text-[10px] sm:text-[11px] font-black border border-slate-200/60 dark:border-slate-700">
+                    <button type="button" onclick="setTabFilter('all')" id="d-tab-all" title="Semua" class="py-2 px-1.5 rounded-lg sm:rounded-xl bg-sky-600 text-white shadow text-center flex items-center justify-center gap-1 transition-all">
+                        <i class="fa-solid fa-layer-group text-[11px]"></i>
                         <span class="tab-label">Semua</span>
                     </button>
-                    <button type="button" onclick="setTabFilter('terjadwal')" id="d-tab-terjadwal" title="Terjadwal" class="flex-none sm:flex-1 py-2 px-3 sm:px-2 rounded-xl text-slate-600 dark:text-slate-300 text-center flex items-center justify-center gap-1.5 transition-all">
-                        <i class="fa-regular fa-calendar-check text-xs"></i>
+                    <button type="button" onclick="setTabFilter('terjadwal')" id="d-tab-terjadwal" title="Terjadwal" class="py-2 px-1.5 rounded-lg sm:rounded-xl text-slate-600 dark:text-slate-300 text-center flex items-center justify-center gap-1 transition-all">
+                        <i class="fa-regular fa-calendar-check text-[11px]"></i>
                         <span class="tab-label hidden sm:inline">Terjadwal</span>
                     </button>
-                    <button type="button" onclick="setTabFilter('disposisi')" id="d-tab-disposisi" title="Disposisi" class="flex-none sm:flex-1 py-2 px-3 sm:px-2 rounded-xl text-slate-600 dark:text-slate-300 text-center flex items-center justify-center gap-1.5 transition-all">
-                        <i class="fa-solid fa-share-nodes text-xs"></i>
+                    <button type="button" onclick="setTabFilter('disposisi')" id="d-tab-disposisi" title="Disposisi" class="py-2 px-1.5 rounded-lg sm:rounded-xl text-slate-600 dark:text-slate-300 text-center flex items-center justify-center gap-1 transition-all">
+                        <i class="fa-solid fa-share-nodes text-[11px]"></i>
                         <span class="tab-label hidden sm:inline">Disposisi</span>
                     </button>
-                    <button type="button" onclick="setTabFilter('selesai')" id="d-tab-selesai" title="Selesai" class="flex-none sm:flex-1 py-2 px-3 sm:px-2 rounded-xl text-slate-600 dark:text-slate-300 text-center flex items-center justify-center gap-1.5 transition-all">
-                        <i class="fa-regular fa-circle-check text-xs"></i>
+                    <button type="button" onclick="setTabFilter('selesai')" id="d-tab-selesai" title="Selesai" class="py-2 px-1.5 rounded-lg sm:rounded-xl text-slate-600 dark:text-slate-300 text-center flex items-center justify-center gap-1 transition-all">
+                        <i class="fa-regular fa-circle-check text-[11px]"></i>
                         <span class="tab-label hidden sm:inline">Selesai</span>
                     </button>
                 </div>
@@ -339,11 +343,11 @@
                 </div>
             </div>
             <!-- TAB KATEGORI ARSIP (SEMUA, DATA AGENDA, DAS, DIBS, DB, DAA) -->
-            <!-- TAB KATEGORI ARSIP (DATA AGENDA, DAS, DIBS, DB, DAA) -->
+            <!-- TAB KATEGORI ARSIP (DATA AGENDA, DAS, DIB, DB, DAA) -->
             <div class="grid grid-cols-5 gap-1.5 bg-slate-100 dark:bg-slate-800 p-1.5 rounded-2xl text-[10px] sm:text-xs font-black border border-slate-200 dark:border-slate-700 flex-shrink-0">
                 <button type="button" onclick="setArsipMode('DATA_AGENDA')" id="arsip-tab-DATA_AGENDA" class="py-2 rounded-xl bg-indigo-600 text-white shadow">DATA AGENDA</button>
                 <button type="button" onclick="setArsipMode('DAS')" id="arsip-tab-DAS" class="py-2 rounded-xl text-slate-600 dark:text-slate-300">DAS</button>
-                <button type="button" onclick="setArsipMode('DIBS')" id="arsip-tab-DIBS" class="py-2 rounded-xl text-slate-600 dark:text-slate-300">DIBS</button>
+                <button type="button" onclick="setArsipMode('DIB')" id="arsip-tab-DIB" class="py-2 rounded-xl text-slate-600 dark:text-slate-300">DIB</button>
                 <button type="button" onclick="setArsipMode('DB')" id="arsip-tab-DB" class="py-2 rounded-xl text-slate-600 dark:text-slate-300">DB</button>
                 <button type="button" onclick="setArsipMode('DAA')" id="arsip-tab-DAA" class="py-2 rounded-xl text-slate-600 dark:text-slate-300">DAA</button>
             </div>
@@ -352,7 +356,10 @@
             <div class="flex flex-col sm:flex-row justify-between items-center gap-2.5 bg-indigo-50/80 dark:bg-slate-800/80 p-3 rounded-2xl border border-indigo-200/80 dark:border-slate-700 text-xs flex-shrink-0">
                 <div class="flex items-center space-x-2 w-full sm:w-auto">
                     <i class="fa-solid fa-magnifying-glass text-indigo-600"></i>
-                    <input type="text" id="sm-search-input" onkeyup="handleSuratMasukSearch(this.value)" placeholder="Cari nomor surat, kode klasifikasi, perihal..." class="w-full sm:w-72 px-3.5 py-2 bg-white border border-indigo-200 rounded-xl font-bold text-xs">
+                    <input type="text" id="sm-search-input" onkeyup="handleSuratMasukSearch(this.value)" placeholder="Cari nomor surat, kode klasifikasi, perihal..." class="w-full sm:w-64 px-3.5 py-2 bg-white border border-indigo-200 rounded-xl font-bold text-xs">
+                </div>
+                <div id="arsip-mode-fullname" class="hidden md:flex items-center justify-center px-3 py-1.5 rounded-xl bg-white/80 dark:bg-slate-900/70 border border-indigo-200/80 dark:border-slate-700 text-indigo-900 dark:text-indigo-300 font-black text-[11px] tracking-wide text-center">
+                    DATA AGENDA & SURAT MASUK
                 </div>
                 <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
                     <select id="sm-type-filter" onchange="handleSuratMasukTypeFilter(this.value)" class="px-3 py-2 bg-white border border-indigo-200 rounded-xl font-bold text-xs">
@@ -430,10 +437,10 @@
                         <div>
                             <label class="block font-bold text-slate-700 dark:text-slate-300 mb-0.5 text-[10px]">Kategori Arsip</label>
                             <select id="f-kategori-arsip" class="w-full p-2 bg-white border border-violet-200 rounded-lg font-bold text-xs">
-                                <option value="DAS">DAS (Arsip Sementara)</option>
-                                <option value="DIBS">DIBS (Daftar Isi Berkas)</option>
+                                <option value="DAS">DAS (Daftar Arsip Sementara Register)</option>
+                                <option value="DIB">DIB (Daftar Isi Berkas)</option>
                                 <option value="DB">DB (Daftar Berkas)</option>
-                                <option value="DAA">DAA (Arsip Aktif)</option>
+                                <option value="DAA">DAA (Daftar Arsip Aktif)</option>
                             </select>
                         </div>
                         <div>
@@ -1018,8 +1025,11 @@
         function startLiveClock() {
             setInterval(() => {
                 const now = new Date();
+                const text = `${dayNames[now.getDay()]}, ${now.getDate()} ${monthNames[now.getMonth()]} ${now.getFullYear()} • ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')} WIB`;
                 const clock = document.getElementById('live-realtime-clock');
-                if (clock) clock.innerText = `${dayNames[now.getDay()]}, ${now.getDate()} ${monthNames[now.getMonth()]} ${now.getFullYear()} • ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')} WIB`;
+                const clockMobile = document.getElementById('live-realtime-clock-mobile');
+                if (clock) clock.innerText = text;
+                if (clockMobile) clockMobile.innerText = text;
             }, 1000);
         }
 
@@ -1114,8 +1124,8 @@
                 const label = btn.querySelector('.tab-label');
                 const isActive = currentTabFilter === t;
                 btn.className = isActive
-                    ? 'flex-1 py-2 px-2.5 rounded-xl bg-sky-600 text-white shadow text-center flex items-center justify-center gap-1.5 transition-all font-black'
-                    : 'flex-none sm:flex-1 py-2 px-3 sm:px-2 rounded-xl text-slate-600 dark:text-slate-300 text-center flex items-center justify-center gap-1.5 transition-all font-bold hover:bg-slate-200/70 dark:hover:bg-slate-700/70';
+                    ? 'py-2 px-1.5 rounded-lg sm:rounded-xl bg-sky-600 text-white shadow text-center flex items-center justify-center gap-1 transition-all font-black'
+                    : 'py-2 px-1.5 rounded-lg sm:rounded-xl text-slate-600 dark:text-slate-300 text-center flex items-center justify-center gap-1 transition-all font-bold hover:bg-slate-200/70 dark:hover:bg-slate-700/70';
                 if (label) {
                     label.className = isActive ? 'tab-label inline' : 'tab-label hidden sm:inline';
                 }
@@ -1199,7 +1209,16 @@
         function setArsipMode(mode) {
             currentArsipMode = mode;
             suratMasukCurrentPage = 1;
-            ['DATA_AGENDA', 'DAS', 'DIBS', 'DB', 'DAA'].forEach(m => {
+            const modeFullNames = {
+                'DATA_AGENDA': 'DATA AGENDA & SURAT MASUK',
+                'DAS': 'DAS — DAFTAR ARSIP SEMENTARA REGISTER',
+                'DIB': 'DIB — DAFTAR ISI BERKAS',
+                'DB': 'DB — DAFTAR BERKAS',
+                'DAA': 'DAA — DAFTAR ARSIP AKTIF'
+            };
+            const fullNameEl = document.getElementById('arsip-mode-fullname');
+            if (fullNameEl) fullNameEl.innerText = modeFullNames[mode] || 'DATA AGENDA & SURAT MASUK';
+            ['DATA_AGENDA', 'DAS', 'DIB', 'DB', 'DAA'].forEach(m => {
                 const btn = document.getElementById(`arsip-tab-${m}`);
                 if (btn) {
                     btn.className = (m === mode)
@@ -1246,7 +1265,7 @@
                 const matchSearch = !suratMasukSearchQuery || `${a.judul} ${a.nomorSurat} ${a.kodeKlasifikasi} ${a.sector} ${a.pejabat}`.toLowerCase().includes(suratMasukSearchQuery);
                 let matchMode = true;
                 if (currentArsipMode === 'DAS') matchMode = (a.kategoriArsip === 'DAS');
-                else if (currentArsipMode === 'DIBS') matchMode = (a.kategoriArsip === 'DIB' || a.kategoriArsip === 'DIBS' || Boolean(a.disposisi));
+                else if (currentArsipMode === 'DIB') matchMode = (a.kategoriArsip === 'DIB' || a.kategoriArsip === 'DIBS' || Boolean(a.disposisi));
                 else if (currentArsipMode === 'DAA') matchMode = (a.kategoriArsip === 'DAA' || a.status === 'selesai');
                 return matchType && matchSearch && matchMode;
             });
@@ -1268,15 +1287,56 @@
 
             let headers = [];
             if (currentArsipMode === 'DAS') headers = ['NO', 'NOMOR BERKAS', 'NO ISI BERKAS', 'KODE KLASIFIKASI', 'URAIAN BERKAS', 'URAIAN INFORMASI', 'TANGGAL', 'JUMLAH ITEM ARSIP', 'KETERANGAN'];
-            else if (currentArsipMode === 'DIBS') headers = ['NO', 'NOMOR BERKAS', 'NO ISI BERKAS', 'KODE KLASIFIKASI', 'URAIAN INFORMASI BERKAS', 'TANGGAL', 'TINGKAT PENGEMBANGAN', 'JUMLAH ITEM ARSIP'];
+            else if (currentArsipMode === 'DIB') headers = ['NO', 'NOMOR BERKAS', 'NO ISI BERKAS', 'KODE KLASIFIKASI', 'URAIAN INFORMASI BERKAS', 'TANGGAL', 'TINGKAT PENGEMBANGAN', 'JUMLAH ITEM ARSIP'];
             else if (currentArsipMode === 'DB') headers = ['NO', 'KODE KLASIFIKASI', 'URAIAN INFORMASI BERKAS', 'TANGGAL', 'JUMLAH ITEM ARSIP'];
             else if (currentArsipMode === 'DAA') headers = ['NO', 'NOMOR BERKAS', 'NO ISI BERKAS', 'KODE KLASIFIKASI', 'URAIAN BERKAS', 'URAIAN INFORMASI BERKAS', 'TANGGAL', 'JUMLAH ITEM ARSIP', 'KETERANGAN'];
-            else headers = ['NO', 'TIPE', 'KODE KLASIFIKASI', 'NOMOR SURAT', 'URAIAN BERKAS', 'TANGGAL', 'STATUS'];
+            else headers = ['NO.', 'PENGIRIM', 'NOMOR & TANGGAL', 'PERIHAL / ISI & TEMPAT', 'PEJABAT', 'STATUS'];
 
             thead.innerHTML = `<tr class="bg-slate-900 text-white text-[10px] uppercase sticky top-0">${headers.map(h => `<th class="p-3 border-b border-slate-800">${h}</th>`).join('')}</tr>`;
 
             if (pageList.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="${headers.length}" class="text-center py-6 text-slate-400 font-bold">Tidak ada data arsip pada kategori ini.</td></tr>`;
+                return;
+            }
+
+            if (currentArsipMode === 'DATA_AGENDA') {
+                tbody.innerHTML = pageList.map((a, idx) => {
+                    const no = start + idx + 1;
+                    const tgl = cleanDateDisplay(a.tanggal);
+                    const waktu = formatTimeWib(a.waktu);
+                    const tipe = a.tipe || 'Agenda Kegiatan';
+                    let badgeClass = 'bg-amber-500/20 text-amber-400 border-amber-500/40';
+                    if (tipe === 'Surat Edaran') badgeClass = 'bg-purple-500/20 text-purple-300 border-purple-500/40';
+                    else if (tipe === 'Surat Umum') badgeClass = 'bg-sky-500/20 text-sky-300 border-sky-500/40';
+                    const statusLabel = a.status === 'selesai' ? 'Selesai' : 'Terjadwal';
+                    const dispHtml = (a.disposisi && a.disposisi.penerima)
+                        ? `<div class="text-amber-400 font-bold mt-0.5 text-[11px]">Disposisi: ${a.disposisi.penerima}</div>`
+                        : '';
+                    return `
+                        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors">
+                            <td class="p-3 border border-slate-200 dark:border-slate-800 text-center text-slate-500 dark:text-slate-400 font-bold">${no}</td>
+                            <td class="p-3 border border-slate-200 dark:border-slate-800 font-black uppercase text-slate-900 dark:text-white">${a.sector || '-'}</td>
+                            <td class="p-3 border border-slate-200 dark:border-slate-800 text-[11px] whitespace-nowrap">
+                                <div class="font-bold text-slate-900 dark:text-slate-200">No: ${a.nomorSurat || '-'}</div>
+                                <div class="text-slate-500 dark:text-slate-400 mt-0.5">Tgl: <span class="font-semibold text-slate-800 dark:text-slate-200">${tgl}</span></div>
+                            </td>
+                            <td class="p-3 border border-slate-200 dark:border-slate-800">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="${badgeClass} border text-[10px] font-extrabold px-2 py-0.5 rounded-md">${tipe}</span>
+                                    <span class="font-black text-slate-900 dark:text-white">${a.judul || '-'}</span>
+                                </div>
+                                <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 flex items-center gap-1">
+                                    <i class="fa-solid fa-location-dot text-rose-500"></i>
+                                    <span>${a.tempat || '-'} (${waktu})</span>
+                                </div>
+                            </td>
+                            <td class="p-3 border border-slate-200 dark:border-slate-800 font-bold text-sky-600 dark:text-sky-400">${a.pejabat || '-'}</td>
+                            <td class="p-3 border border-slate-200 dark:border-slate-800 text-[11px]">
+                                <div class="font-bold ${a.status === 'selesai' ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-700 dark:text-slate-200'}">${statusLabel}</div>
+                                ${dispHtml}
+                            </td>
+                        </tr>`;
+                }).join('');
                 return;
             }
 
@@ -1286,21 +1346,10 @@
                 let cells = [];
                 if (currentArsipMode === 'DAS' || currentArsipMode === 'DAA') {
                     cells = [no, no, 1, a.kodeKlasifikasi, a.uraianBerkas, a.uraianInformasi, tgl, '1 Item Arsip', 'Baik'];
-                } else if (currentArsipMode === 'DIBS') {
+                } else if (currentArsipMode === 'DIB') {
                     cells = [no, no, 1, a.kodeKlasifikasi, a.uraianInformasi, tgl, 'Copy', '1 Item Arsip'];
                 } else if (currentArsipMode === 'DB') {
                     cells = [no, a.kodeKlasifikasi, a.uraianInformasi, tgl, '1 Item Arsip'];
-                } else {
-                    let tipeBadge = `<span class="bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300 border border-sky-300 dark:border-sky-700 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold whitespace-nowrap">${a.tipe || 'Agenda Kegiatan'}</span>`;
-                    if (a.tipe === 'Surat Edaran') {
-                        tipeBadge = `<span class="bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 border border-purple-300 dark:border-purple-700 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold whitespace-nowrap">Surat Edaran</span>`;
-                    } else if (a.tipe === 'Surat Umum') {
-                        tipeBadge = `<span class="bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold whitespace-nowrap">Surat Umum</span>`;
-                    }
-                    const statusBadge = a.status === 'selesai'
-                        ? `<span class="bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded-full text-[10px] font-extrabold">Selesai</span>`
-                        : `<span class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-2 py-0.5 rounded-full text-[10px] font-extrabold">Terjadwal</span>`;
-                    cells = [no, tipeBadge, a.kodeKlasifikasi, a.nomorSurat || '-', a.uraianBerkas, tgl, statusBadge];
                 }
                 return `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800">${cells.map(c => `<td class="p-2.5 border border-slate-200 dark:border-slate-800">${c}</td>`).join('')}</tr>`;
             }).join('');
@@ -1628,16 +1677,17 @@
                             if (!u || !u.fullname) return;
                             const roleStr = String(u.role || '').toLowerCase();
                             const userStr = String(u.username || '').toLowerCase();
-                            const key = String(u.email || u.fullname).toLowerCase().trim();
+                            const nameStr = String(u.fullname || '').toLowerCase();
+                            const key = String(u.email || u.username || u.fullname).toLowerCase().trim();
                             if (seen.has(key)) return;
-                            if (roleStr === 'admin' || roleStr === 'superadmin' || userStr === 'admin') return;
+                            if (roleStr === 'admin' || roleStr === 'superadmin' || userStr === 'admin' || nameStr.includes('administrator')) return;
                             seen.add(key);
                             mergedUsers.push(u);
                         };
+                        // Ambil data pejabat utama khusus dari sheet Users_RaKorBae
                         if (Array.isArray(resData.users)) resData.users.forEach(addIfUnique);
-                        if (Array.isArray(resData.bawahan)) resData.bawahan.forEach(addIfUnique);
                         if (mergedUsers.length > 0) {
-                            // Pertahankan akun login admin lokal jika ada, namun pastikan tidak muncul di filter pejabat
+                            // Pertahankan akun login admin lokal jika ada, namun tidak pernah ditampilkan di filter pejabat
                             const localAdmins = window.registeredUsers.filter(u => String(u.role || '').toLowerCase() === 'admin' || String(u.username || '').toLowerCase() === 'admin');
                             window.registeredUsers = [...localAdmins, ...mergedUsers];
                             renderSubordinateOptions();
@@ -1645,8 +1695,8 @@
                         renderAgendas();
                         if (!document.getElementById('modal-surat-masuk').classList.contains('hidden')) renderSuratMasukList();
                         if (!silent) {
-                            logActivity('Sinkronisasi', `Sinkronisasi berhasil: ${window.agendas.length} data agenda & ${mergedUsers.length} akun pejabat dimuat dari Google Sheets.`);
-                            showActionPopup('Sinkronisasi Sukses', 'Data agenda dan daftar akun pejabat berhasil disinkronkan dari Google Spreadsheet.');
+                            logActivity('Sinkronisasi', `Sinkronisasi berhasil: ${window.agendas.length} data agenda & ${mergedUsers.length} akun pejabat dimuat dari Users_RaKorBae.`);
+                            showActionPopup('Sinkronisasi Sukses', 'Data agenda dan daftar akun pejabat berhasil disinkronkan dari sheet Users_RaKorBae.');
                         }
                     }
                 })
