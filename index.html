@@ -219,36 +219,40 @@
 
     <!-- Top Navigation Header -->
     <header class="bg-slate-900/95 backdrop-blur-md text-white sticky top-0 z-40 border-b border-slate-800 shadow-lg">
-        <div class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-14 sm:h-20">
+        <div class="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 py-2 sm:py-0">
+            <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 min-h-[3.5rem] sm:h-20">
                 <div class="flex items-center space-x-2 sm:space-x-3 min-w-0">
-                    <div class="w-9 h-9 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-tr from-sky-500 via-blue-600 to-indigo-600 flex items-center justify-center font-black text-white text-xs sm:text-lg shadow-lg flex-shrink-0">RkB</div>
+                    <div class="w-8 h-8 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-tr from-sky-500 via-blue-600 to-indigo-600 flex items-center justify-center font-black text-white text-xs sm:text-lg shadow-lg flex-shrink-0">RkB</div>
                     <div class="min-w-0">
                         <h1 class="font-black text-xs sm:text-xl leading-tight truncate">RaKorBae</h1>
                         <p class="text-[9px] text-slate-400 font-medium hidden md:block">Portal Agenda & Surat Kedinasan Terpadu</p>
                     </div>
                 </div>
                 <div class="flex items-center space-x-1 sm:space-x-2.5 flex-shrink-0">
-                    <div class="flex items-center space-x-1.5 sm:space-x-2 bg-slate-800/80 text-sky-400 px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-2xl border border-slate-700 text-[10px] sm:text-xs font-mono font-bold whitespace-nowrap">
+                    <div class="hidden sm:flex items-center space-x-1.5 sm:space-x-2 bg-slate-800/80 text-sky-400 px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-2xl border border-slate-700 text-[10px] sm:text-xs font-mono font-bold whitespace-nowrap">
                         <i class="fa-regular fa-clock text-amber-400 animate-pulse"></i>
                         <span id="live-realtime-clock">Memuat Waktu...</span>
                     </div>
-                    <div class="bg-slate-800/90 px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-2xl border border-slate-700 text-[9px] sm:text-xs flex items-center space-x-1.5 max-w-[110px] sm:max-w-[180px] truncate">
-                        <div class="w-5 h-5 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center flex-shrink-0 text-[10px]"><i class="fa-solid fa-user-check"></i></div>
+                    <div class="bg-slate-800/90 px-2 py-1 sm:px-3.5 sm:py-2 rounded-2xl border border-slate-700 text-[10px] sm:text-xs flex items-center space-x-1.5 max-w-[125px] sm:max-w-[180px] truncate">
+                        <div class="w-4 h-4 sm:w-5 sm:h-5 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center flex-shrink-0 text-[9px] sm:text-[10px]"><i class="fa-solid fa-user-check"></i></div>
                         <span id="user-display-badge" class="font-bold text-slate-200 truncate">PEJABAT</span>
                     </div>
-                    <button type="button" onclick="toggleDarkMode()" id="btn-theme-toggle" title="Mode" aria-label="Mode" class="group bg-slate-800 hover:bg-slate-700 text-amber-400 p-2 sm:px-3 sm:py-2 rounded-2xl text-xs font-black border border-slate-700 flex items-center transition-all duration-200">
+                    <button type="button" onclick="toggleDarkMode()" id="btn-theme-toggle" title="Mode" aria-label="Mode" class="group bg-slate-800 hover:bg-slate-700 text-amber-400 p-1.5 sm:px-3 sm:py-2 rounded-xl sm:rounded-2xl text-xs font-black border border-slate-700 flex items-center transition-all duration-200">
                         <i id="theme-icon" class="fa-solid fa-moon text-xs flex-shrink-0"></i><span class="max-w-0 overflow-hidden opacity-0 whitespace-nowrap group-hover:max-w-[80px] group-hover:opacity-100 group-hover:ml-1.5 group-focus-visible:max-w-[80px] group-focus-visible:opacity-100 group-focus-visible:ml-1.5 transition-all duration-200">Mode</span>
                     </button>
-                    <button type="button" id="d-btn-activity-logs" onclick="openActivityLogsModal()" title="Log Aktivitas" aria-label="Log Aktivitas" class="group bg-slate-800 hover:bg-slate-700 text-sky-400 p-2 sm:px-3 sm:py-2 rounded-2xl text-xs font-black border border-slate-700 flex items-center transition-all duration-200">
+                    <button type="button" id="d-btn-activity-logs" onclick="openActivityLogsModal()" title="Log Aktivitas" aria-label="Log Aktivitas" class="group bg-slate-800 hover:bg-slate-700 text-sky-400 p-1.5 sm:px-3 sm:py-2 rounded-xl sm:rounded-2xl text-xs font-black border border-slate-700 flex items-center transition-all duration-200">
                         <i class="fa-solid fa-clock-rotate-left text-xs flex-shrink-0"></i><span class="max-w-0 overflow-hidden opacity-0 whitespace-nowrap group-hover:max-w-[120px] group-hover:opacity-100 group-hover:ml-1.5 group-focus-visible:max-w-[120px] group-focus-visible:opacity-100 group-focus-visible:ml-1.5 transition-all duration-200">Log Aktivitas</span>
                     </button>
-                    <button type="button" id="d-btn-manual-sync" onclick="manualSyncDatabase()" title="Sinkron" aria-label="Sinkron" class="group bg-amber-500 hover:bg-amber-600 text-white p-2 sm:px-3 sm:py-2 rounded-2xl text-xs font-black shadow flex items-center transition-all duration-200">
+                    <button type="button" id="d-btn-manual-sync" onclick="manualSyncDatabase()" title="Sinkron" aria-label="Sinkron" class="group bg-amber-500 hover:bg-amber-600 text-white p-1.5 sm:px-3 sm:py-2 rounded-xl sm:rounded-2xl text-xs font-black shadow flex items-center transition-all duration-200">
                         <i class="fa-solid fa-rotate text-xs flex-shrink-0"></i><span class="max-w-0 overflow-hidden opacity-0 whitespace-nowrap group-hover:max-w-[90px] group-hover:opacity-100 group-hover:ml-1.5 group-focus-visible:max-w-[90px] group-focus-visible:opacity-100 group-focus-visible:ml-1.5 transition-all duration-200">Sinkron</span>
                     </button>
-                    <button type="button" onclick="openLogoutModal()" title="Keluar" aria-label="Keluar" class="group bg-rose-500/15 hover:bg-rose-600 text-rose-300 hover:text-white p-2 sm:px-3 sm:py-2 rounded-2xl text-xs font-black border border-rose-500/30 flex items-center transition-all duration-200">
+                    <button type="button" onclick="openLogoutModal()" title="Keluar" aria-label="Keluar" class="group bg-rose-500/15 hover:bg-rose-600 text-rose-300 hover:text-white p-1.5 sm:px-3 sm:py-2 rounded-xl sm:rounded-2xl text-xs font-black border border-rose-500/30 flex items-center transition-all duration-200">
                         <i class="fa-solid fa-power-off text-xs flex-shrink-0"></i><span class="max-w-0 overflow-hidden opacity-0 whitespace-nowrap group-hover:max-w-[90px] group-hover:opacity-100 group-hover:ml-1.5 group-focus-visible:max-w-[90px] group-focus-visible:opacity-100 group-focus-visible:ml-1.5 transition-all duration-200">Keluar</span>
                     </button>
+                </div>
+                <div class="flex sm:hidden w-full items-center justify-center space-x-1.5 bg-slate-800/80 text-sky-400 px-2.5 py-1 rounded-xl border border-slate-700 text-[10px] font-mono font-bold">
+                    <i class="fa-regular fa-clock text-amber-400"></i>
+                    <span id="live-realtime-clock-mobile">Memuat Waktu...</span>
                 </div>
             </div>
         </div>
@@ -260,47 +264,47 @@
     </div>
 
     <!-- MAIN CONTENT -->
-    <main id="main-content" class="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 py-4 sm:py-8 flex-1 w-full space-y-4 sm:space-y-6">
-        <div class="bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl rounded-[2.5rem] p-4 sm:p-7 shadow-lg border border-slate-200/80 dark:border-slate-800 space-y-4 sm:space-y-5">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+    <main id="main-content" class="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 py-3.5 sm:py-8 flex-1 w-full space-y-4 sm:space-y-6">
+        <div class="bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl rounded-[1.75rem] sm:rounded-[2.5rem] p-3.5 sm:p-7 shadow-lg border border-slate-200/80 dark:border-slate-800 space-y-3.5 sm:space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3.5">
                 <h2 class="text-sm sm:text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
-                    <div class="w-8 h-8 rounded-xl bg-sky-100 dark:bg-sky-950 text-sky-600 flex items-center justify-center text-xs"><i class="fa-solid fa-calendar-day"></i></div>
+                    <div class="w-8 h-8 rounded-xl bg-sky-100 dark:bg-sky-950 text-sky-600 flex items-center justify-center text-xs flex-shrink-0"><i class="fa-solid fa-calendar-day"></i></div>
                     <span>Informasi Agenda & Surat Kedinasan</span>
                 </h2>
-                <div class="flex flex-wrap items-center gap-2 no-print">
-                    <button type="button" id="d-btn-surat-masuk" onclick="openSuratMasukModal()" class="bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white px-3.5 py-2 rounded-2xl font-black text-xs shadow flex items-center space-x-1.5"><i class="fa-solid fa-book-open"></i><span>Arsip & Surat Masuk</span></button>
-                    <button type="button" id="d-btn-add-agenda" onclick="openFormModal()" class="bg-gradient-to-r from-sky-600 to-blue-700 hover:from-sky-700 hover:to-blue-800 text-white px-3.5 py-2 rounded-2xl font-black text-xs shadow flex items-center space-x-1.5"><i class="fa-solid fa-plus"></i><span>Tambah Agenda</span></button>
-                    <button type="button" onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white px-3.5 py-2 rounded-2xl font-black text-xs shadow flex items-center space-x-1.5"><i class="fa-solid fa-print"></i><span>Cetak</span></button>
+                <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 no-print">
+                    <button type="button" id="d-btn-surat-masuk" onclick="openSuratMasukModal()" class="bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white px-3 py-2.5 sm:px-3.5 sm:py-2 rounded-xl sm:rounded-2xl font-black text-[11px] sm:text-xs shadow flex items-center justify-center space-x-1.5"><i class="fa-solid fa-book-open"></i><span>Arsip & Surat Masuk</span></button>
+                    <button type="button" id="d-btn-add-agenda" onclick="openFormModal()" class="bg-gradient-to-r from-sky-600 to-blue-700 hover:from-sky-700 hover:to-blue-800 text-white px-3 py-2.5 sm:px-3.5 sm:py-2 rounded-xl sm:rounded-2xl font-black text-[11px] sm:text-xs shadow flex items-center justify-center space-x-1.5"><i class="fa-solid fa-plus"></i><span>Tambah Agenda</span></button>
+                    <button type="button" onclick="window.print()" class="col-span-2 sm:col-span-1 bg-slate-800 hover:bg-slate-900 text-white px-3 py-2 sm:px-3.5 sm:py-2 rounded-xl sm:rounded-2xl font-black text-[11px] sm:text-xs shadow flex items-center justify-center space-x-1.5"><i class="fa-solid fa-print"></i><span>Cetak</span></button>
                 </div>
             </div>
 
             <!-- Filters -->
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
-                <div class="md:col-span-4 bg-slate-50/80 dark:bg-slate-800/80 p-2.5 rounded-2xl border border-slate-200/80 dark:border-slate-700 flex items-center space-x-2">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 sm:gap-3 items-center">
+                <div class="md:col-span-4 bg-slate-50/80 dark:bg-slate-800/80 p-2 sm:p-2.5 rounded-xl sm:rounded-2xl border border-slate-200/80 dark:border-slate-700 flex items-center space-x-2">
                     <div class="w-7 h-7 rounded-xl bg-amber-100 dark:bg-amber-950 text-amber-600 flex items-center justify-center text-xs flex-shrink-0"><i class="fa-solid fa-user-tie"></i></div>
-                    <select id="d-pejabat-filter" onchange="handlePejabatFilterChange(this.value)" class="bg-transparent text-slate-800 dark:text-slate-200 text-xs font-bold rounded-xl px-2 py-1.5 border-0 w-full focus:outline-none cursor-pointer">
+                    <select id="d-pejabat-filter" onchange="handlePejabatFilterChange(this.value)" class="bg-transparent text-slate-800 dark:text-slate-200 text-xs font-bold rounded-xl px-1.5 py-1.5 border-0 w-full focus:outline-none cursor-pointer">
                         <option value="semua">Semua Akun Pejabat</option>
                     </select>
                 </div>
                 <div class="md:col-span-4 relative">
-                    <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                    <input type="text" id="d-search-input" onkeyup="handleSearch(this.value)" placeholder="Cari acara, tempat, atau instansi..." class="w-full pl-10 pr-4 py-3 bg-slate-50/80 border border-slate-200/80 rounded-2xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-sky-500/50">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                    <input type="text" id="d-search-input" onkeyup="handleSearch(this.value)" placeholder="Cari acara, tempat, atau instansi..." class="w-full pl-9 pr-3.5 py-2.5 sm:py-3 bg-slate-50/80 border border-slate-200/80 rounded-xl sm:rounded-2xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-sky-500/50">
                 </div>
-                <div class="md:col-span-4 flex items-center gap-1.5 bg-slate-100/80 dark:bg-slate-800/80 p-1.5 rounded-2xl text-[10px] sm:text-[11px] font-black border border-slate-200/60 dark:border-slate-700">
-                    <button type="button" onclick="setTabFilter('all')" id="d-tab-all" title="Semua" class="flex-1 py-2 px-2.5 rounded-xl bg-sky-600 text-white shadow text-center flex items-center justify-center gap-1.5 transition-all">
-                        <i class="fa-solid fa-layer-group text-xs"></i>
+                <div class="md:col-span-4 grid grid-cols-4 gap-1 bg-slate-100/80 dark:bg-slate-800/80 p-1 rounded-xl sm:rounded-2xl text-[10px] sm:text-[11px] font-black border border-slate-200/60 dark:border-slate-700">
+                    <button type="button" onclick="setTabFilter('all')" id="d-tab-all" title="Semua" class="py-2 px-1.5 rounded-lg sm:rounded-xl bg-sky-600 text-white shadow text-center flex items-center justify-center gap-1 transition-all">
+                        <i class="fa-solid fa-layer-group text-[11px]"></i>
                         <span class="tab-label">Semua</span>
                     </button>
-                    <button type="button" onclick="setTabFilter('terjadwal')" id="d-tab-terjadwal" title="Terjadwal" class="flex-none sm:flex-1 py-2 px-3 sm:px-2 rounded-xl text-slate-600 dark:text-slate-300 text-center flex items-center justify-center gap-1.5 transition-all">
-                        <i class="fa-regular fa-calendar-check text-xs"></i>
+                    <button type="button" onclick="setTabFilter('terjadwal')" id="d-tab-terjadwal" title="Terjadwal" class="py-2 px-1.5 rounded-lg sm:rounded-xl text-slate-600 dark:text-slate-300 text-center flex items-center justify-center gap-1 transition-all">
+                        <i class="fa-regular fa-calendar-check text-[11px]"></i>
                         <span class="tab-label hidden sm:inline">Terjadwal</span>
                     </button>
-                    <button type="button" onclick="setTabFilter('disposisi')" id="d-tab-disposisi" title="Disposisi" class="flex-none sm:flex-1 py-2 px-3 sm:px-2 rounded-xl text-slate-600 dark:text-slate-300 text-center flex items-center justify-center gap-1.5 transition-all">
-                        <i class="fa-solid fa-share-nodes text-xs"></i>
+                    <button type="button" onclick="setTabFilter('disposisi')" id="d-tab-disposisi" title="Disposisi" class="py-2 px-1.5 rounded-lg sm:rounded-xl text-slate-600 dark:text-slate-300 text-center flex items-center justify-center gap-1 transition-all">
+                        <i class="fa-solid fa-share-nodes text-[11px]"></i>
                         <span class="tab-label hidden sm:inline">Disposisi</span>
                     </button>
-                    <button type="button" onclick="setTabFilter('selesai')" id="d-tab-selesai" title="Selesai" class="flex-none sm:flex-1 py-2 px-3 sm:px-2 rounded-xl text-slate-600 dark:text-slate-300 text-center flex items-center justify-center gap-1.5 transition-all">
-                        <i class="fa-regular fa-circle-check text-xs"></i>
+                    <button type="button" onclick="setTabFilter('selesai')" id="d-tab-selesai" title="Selesai" class="py-2 px-1.5 rounded-lg sm:rounded-xl text-slate-600 dark:text-slate-300 text-center flex items-center justify-center gap-1 transition-all">
+                        <i class="fa-regular fa-circle-check text-[11px]"></i>
                         <span class="tab-label hidden sm:inline">Selesai</span>
                     </button>
                 </div>
@@ -1021,8 +1025,11 @@
         function startLiveClock() {
             setInterval(() => {
                 const now = new Date();
+                const text = `${dayNames[now.getDay()]}, ${now.getDate()} ${monthNames[now.getMonth()]} ${now.getFullYear()} • ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')} WIB`;
                 const clock = document.getElementById('live-realtime-clock');
-                if (clock) clock.innerText = `${dayNames[now.getDay()]}, ${now.getDate()} ${monthNames[now.getMonth()]} ${now.getFullYear()} • ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')} WIB`;
+                const clockMobile = document.getElementById('live-realtime-clock-mobile');
+                if (clock) clock.innerText = text;
+                if (clockMobile) clockMobile.innerText = text;
             }, 1000);
         }
 
@@ -1117,8 +1124,8 @@
                 const label = btn.querySelector('.tab-label');
                 const isActive = currentTabFilter === t;
                 btn.className = isActive
-                    ? 'flex-1 py-2 px-2.5 rounded-xl bg-sky-600 text-white shadow text-center flex items-center justify-center gap-1.5 transition-all font-black'
-                    : 'flex-none sm:flex-1 py-2 px-3 sm:px-2 rounded-xl text-slate-600 dark:text-slate-300 text-center flex items-center justify-center gap-1.5 transition-all font-bold hover:bg-slate-200/70 dark:hover:bg-slate-700/70';
+                    ? 'py-2 px-1.5 rounded-lg sm:rounded-xl bg-sky-600 text-white shadow text-center flex items-center justify-center gap-1 transition-all font-black'
+                    : 'py-2 px-1.5 rounded-lg sm:rounded-xl text-slate-600 dark:text-slate-300 text-center flex items-center justify-center gap-1 transition-all font-bold hover:bg-slate-200/70 dark:hover:bg-slate-700/70';
                 if (label) {
                     label.className = isActive ? 'tab-label inline' : 'tab-label hidden sm:inline';
                 }
