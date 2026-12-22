@@ -58,6 +58,8 @@
         }
         .loader-heartbeat {
             animation: heartbeat 1.3s ease-in-out infinite;
+            will-change: transform;
+            transform-origin: center;
         }
         /* Efek Loading Titik-Titik Modern (Poin 9) */
         @keyframes dotBounceWave {
@@ -96,6 +98,16 @@
             color: #0f172a !important;
             background-color: #ffffff !important;
         }
+        /* Perjelas seluruh tombol tanda X (tutup modal) pada mode gelap */
+        .dark button.rounded-full {
+            color: #f8fafc !important;
+            background-color: #334155 !important;
+            border: 1px solid #475569 !important;
+        }
+        .dark button.rounded-full:hover {
+            background-color: #475569 !important;
+            color: #ffffff !important;
+        }
         #globalLoadingOverlay {
             opacity: 0;
             pointer-events: none;
@@ -132,7 +144,7 @@
         <div class="w-full max-w-xs sm:max-w-[400px] bg-transparent flex flex-col items-center justify-between min-h-[90vh] py-4 my-auto">
             <!-- Header Logo & Title -->
             <div class="flex flex-col items-center mt-2 group">
-                <div class="w-20 h-20 sm:w-24 sm:h-24 bg-gradient-to-br from-sky-400 via-blue-600 to-indigo-600 rounded-[1.75rem] flex flex-col items-center justify-center relative p-3 border-[3.5px] border-white/95 transform hover:scale-105 hover:rotate-2 transition-all duration-500 ease-out glow-effect float-effect">
+                <div id="login-rakorbae-icon" class="w-20 h-20 sm:w-24 sm:h-24 bg-gradient-to-br from-sky-400 via-blue-600 to-indigo-600 rounded-[1.75rem] flex flex-col items-center justify-center relative p-3 border-[3.5px] border-white/95 transform hover:scale-105 hover:rotate-2 transition-all duration-500 ease-out glow-effect float-effect">
                     <div class="grid grid-cols-3 gap-1.5 w-full px-1 mb-1">
                         <div class="h-1.5 bg-sky-200/90 rounded-full animate-pulse"></div>
                         <div class="h-1.5 bg-sky-100 rounded-full"></div>
@@ -242,7 +254,7 @@
 
             <!-- Brand Center with Heartbeat Effect (Tanpa Ring Memutar) -->
             <div class="relative w-16 h-16 flex items-center justify-center">
-                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-sky-500 via-blue-600 to-indigo-600 flex items-center justify-center shadow-lg glow-effect loader-heartbeat border-2 border-white/80">
+                <div id="globalLoadingIcon" class="w-14 h-14 rounded-2xl bg-gradient-to-br from-sky-500 via-blue-600 to-indigo-600 flex items-center justify-center shadow-lg glow-effect loader-heartbeat border-2 border-white/80">
                     <span class="text-white font-black text-lg tracking-tight">R<span class="text-amber-300">k</span>B</span>
                 </div>
             </div>
@@ -312,7 +324,7 @@
         <div class="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 py-2 sm:py-0">
             <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 min-h-[3.5rem] sm:h-20">
                 <div class="flex items-center space-x-2 sm:space-x-3 min-w-0">
-                    <div class="w-8 h-8 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-tr from-sky-500 via-blue-600 to-indigo-600 flex items-center justify-center font-black text-white text-xs sm:text-lg shadow-lg flex-shrink-0">RkB</div>
+                    <div id="header-rakorbae-icon" class="w-8 h-8 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-tr from-sky-500 via-blue-600 to-indigo-600 flex items-center justify-center font-black text-white text-xs sm:text-lg shadow-lg flex-shrink-0">RkB</div>
                     <div class="min-w-0">
                         <h1 class="font-black text-xs sm:text-xl leading-tight truncate">RaKorBae</h1>
                         <p class="text-[9px] text-slate-400 font-medium hidden md:block">Portal Agenda & Surat Kedinasan Terpadu</p>
@@ -356,7 +368,7 @@
         </div>
     </header>
 
-    <div id="role-status-bar" class="bg-amber-500/15 border-b border-amber-500/30 text-amber-950 dark:text-amber-200 text-[10px] sm:text-xs px-3 py-2 font-black text-center flex items-center justify-center space-x-2">
+    <div id="role-status-bar" class="hidden bg-amber-500/15 border-b border-amber-500/30 text-amber-950 dark:text-amber-200 text-[10px] sm:text-xs px-3 py-2 font-black text-center flex items-center justify-center space-x-2">
         <i class="fa-solid fa-shield-halved text-amber-600 dark:text-amber-400 text-xs"></i>
         <span id="role-status-text" class="truncate">Akses Terhubung: <strong>PEJABAT / PIMPINAN</strong></span>
     </div>
@@ -919,12 +931,17 @@
             const tbody = document.getElementById('activity-logs-table-body');
             const countEl = document.getElementById('activity-logs-count');
             if (!tbody) return;
-            if (countEl) countEl.innerText = `${activityLogs.length} aktivitas tercatat`;
-            if (activityLogs.length === 0) {
+            const isAdmin = isCurrentUserAdmin();
+            const currentUserLabel = currentUser ? `${currentUser.fullname} (${currentUser.username})` : 'Sistem';
+            const visibleLogs = isAdmin
+                ? activityLogs
+                : activityLogs.filter(log => log.user === currentUserLabel || (currentUser && String(log.user || '').includes(`(${currentUser.username})`)));
+            if (countEl) countEl.innerText = `${visibleLogs.length} aktivitas tercatat`;
+            if (visibleLogs.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="4" class="text-center py-6 text-slate-400 font-bold">Belum ada riwayat aktivitas.</td></tr>`;
                 return;
             }
-            tbody.innerHTML = activityLogs.map(log => `
+            tbody.innerHTML = visibleLogs.map(log => `
                 <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/70">
                     <td class="p-3 font-mono text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">${log.timestamp}</td>
                     <td class="p-3 font-bold text-slate-800 dark:text-slate-200">${log.user}</td>
@@ -969,8 +986,14 @@
             const overlay = document.getElementById('globalLoadingOverlay');
             const titleEl = document.getElementById('globalLoadingTitle');
             const subEl = document.getElementById('globalLoadingSubtitle');
+            const iconEl = document.getElementById('globalLoadingIcon');
+            const loginIconEl = document.getElementById('login-rakorbae-icon');
+            const headerIconEl = document.getElementById('header-rakorbae-icon');
             if (titleEl) titleEl.innerText = title;
             if (subEl) subEl.innerText = subtitle;
+            if (iconEl) iconEl.classList.add('loader-heartbeat');
+            if (loginIconEl) loginIconEl.classList.add('loader-heartbeat');
+            if (headerIconEl) headerIconEl.classList.add('loader-heartbeat');
             if (overlay) {
                 overlay.classList.remove('hidden');
                 requestAnimationFrame(() => {
@@ -981,6 +1004,10 @@
 
         function hideLoading() {
             isProcessingAction = false;
+            const loginIconEl = document.getElementById('login-rakorbae-icon');
+            const headerIconEl = document.getElementById('header-rakorbae-icon');
+            if (loginIconEl) loginIconEl.classList.remove('loader-heartbeat');
+            if (headerIconEl) headerIconEl.classList.remove('loader-heartbeat');
             const overlay = document.getElementById('globalLoadingOverlay');
             if (!overlay) return;
             overlay.classList.remove('is-visible');
