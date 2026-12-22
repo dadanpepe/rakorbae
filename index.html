@@ -2074,8 +2074,9 @@
                 window.agendas = [...importedItems, ...(window.agendas || [])];
                 try { localStorage.setItem('rakorbae_cache_agendas', JSON.stringify(window.agendas)); } catch (err) {}
 
-                // Kirim secara massal ke Google Sheets (Data_Agenda_RaKorBae)
-                sendToGoogleBackend({
+                // Perbarui status loading & tunggu pengiriman massal ke Google Sheets (Data_Agenda_RaKorBae) selesai
+                showLoading('Menyimpan ke Database', `Mengirim ${importedItems.length} data ke Data_Agenda_RaKorBae...`);
+                const bulkSent = await sendToGoogleBackendAsync({
                     action: 'bulk_import_agenda',
                     items: importedItems.map(it => ({ ...it, waktu: String(it.waktu || '08:00').replace(' WIB', '').trim() }))
                 });
@@ -2085,10 +2086,19 @@
                 renderSuratMasukList();
                 logActivity('Import Excel', `Mengimport ${importedItems.length} data dari "${file.name}" (Pejabat: Mursalim, S.Ag.,M.Si, Status: Terjadwal).`);
 
+                // Beri jeda singkat agar Google Sheets memproses & pastikan sinkronisasi ulang ke aplikasi
+                if (bulkSent) {
+                    showLoading('Menyinkronkan Aplikasi', 'Memastikan seluruh data import tampil di aplikasi & database...');
+                    await new Promise(resolve => setTimeout(resolve, 1200));
+                    loadAgendasFromGoogleSheets(true);
+                }
+
                 hideLoading();
                 showActionPopup(
                     'Import Excel Berhasil!',
-                    `Berhasil mengimport ${importedItems.length} data surat masuk ke Data_Agenda_RaKorBae.\n• Pejabat: Mursalim, S.Ag.,M.Si\n• Status: Terjadwal\n\nKartu agenda & tabel Arsip sudah otomatis diperbarui.`
+                    bulkSent
+                        ? `Berhasil mengimport & menyimpan ${importedItems.length} data surat masuk ke Data_Agenda_RaKorBae.\n• Pejabat: Mursalim, S.Ag.,M.Si\n• Status: Terjadwal\n\nKartu agenda & tabel Arsip sudah otomatis diperbarui.`
+                        : `Berhasil mengimport ${importedItems.length} data ke tampilan aplikasi.\nCatatan: koneksi ke server sedang lambat, silakan klik tombol Sinkron untuk memastikan data masuk ke Data_Agenda_RaKorBae.`
                 );
             } catch (err) {
                 hideLoading();
@@ -2507,10 +2517,19 @@ https://rakorbae.vercel.app`;
             fetch(APPS_SCRIPT_WEB_APP_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }).catch(() => {});
         }
 
-        function manualSyncDatabase() {
-            if (isProcessingAction) return;
-            showLoading('Menyinkronkan Data', 'Memperbarui daftar agenda & pejabat...');
-            loadAgendasFromGoogleSheets(false);
+        async function sendToGoogleBackendAsync(data) {
+            if (!APPS_SCRIPT_WEB_APP_URL || APPS_SCRIPT_WEB_APP_URL.includes('YOUR_SCRIPT')) return false;
+            try {
+                await fetch(APPS_SCRIPT_WEB_APP_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                return true;
+            } catch (err) {
+                return false;
+            }
         }
 
         // Poin 4: Menghilangkan seluruh kata "database" pada popup/notifikasi agar tidak ter-publish
