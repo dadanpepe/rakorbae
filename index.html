@@ -32,7 +32,7 @@
         .dark .custom-scrollbar::-webkit-scrollbar-track { background: #1e293b; }
         .dark .custom-scrollbar::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
         .login-bg {
-            background-image: linear-gradient(rgba(12, 74, 110, 0.45), rgba(15, 23, 42, 0.75)), url('https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?q=80&w=1000&auto=format&fit=crop');
+            background-image: linear-gradient(rgba(12, 74, 110, 0.45), rgba(15, 23, 42, 0.75)), url('cinere.png');
             background-size: cover; background-position: center;
         }
         @media print {
@@ -449,6 +449,7 @@
                 </div>
                 <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
                     <button type="button" id="btn-ai-classify-all" onclick="runAIAutoClassifyAll()" class="px-3 py-1.5 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white text-xs font-black rounded-xl shadow flex items-center space-x-1"><i class="fa-solid fa-wand-magic-sparkles"></i><span>AI Klasifikasi Semua</span></button>
+                    <button type="button" id="btn-download-template" onclick="downloadImportTemplateExcel()" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-black rounded-xl shadow flex items-center space-x-1"><i class="fa-solid fa-file-arrow-down"></i><span>Template</span></button>
                     <input type="file" id="import-excel-input" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleImportExcelSuratMasuk(event)">
                     <button type="button" id="btn-import-excel" onclick="triggerImportExcel()" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white text-xs font-black rounded-xl shadow flex items-center space-x-1"><i class="fa-solid fa-file-import"></i><span>Import Excel</span></button>
                     <button type="button" onclick="exportToExcelArsip()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black rounded-xl shadow"><i class="fa-solid fa-file-excel mr-1"></i>Export Excel (4 Sheet)</button>
@@ -1143,6 +1144,8 @@
             if (clearBtn) clearBtn.classList.toggle('hidden', !isAdmin);
             const aiBtn = document.getElementById('btn-ai-classify-all');
             if (aiBtn) aiBtn.classList.toggle('hidden', !isAdmin);
+            const tplBtn = document.getElementById('btn-download-template');
+            if (tplBtn) tplBtn.classList.toggle('hidden', !isAdmin);
             const importBtn = document.getElementById('btn-import-excel');
             if (importBtn) importBtn.classList.toggle('hidden', !isAdmin);
             const addAgendaBtn = document.getElementById('d-btn-add-agenda');
@@ -1939,6 +1942,61 @@
         }
 
         // ==================== FITUR TAMBAHAN: IMPORT EXCEL SURAT MASUK 2026 ====================
+        function showImportRejectedModal(reasonText) {
+            const modal = document.getElementById('importRejectedModal');
+            const reasonEl = document.getElementById('importRejectedReason');
+            if (reasonEl) reasonEl.innerText = reasonText || 'Format file atau struktur kolom tidak sesuai dengan template RaKorBae.';
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeImportRejectedModal() {
+            const modal = document.getElementById('importRejectedModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function downloadImportTemplateExcel() {
+            const headers = [
+                'Nama Instansi (Asal Surat)',
+                'Nomor Surat',
+                'Tanggal Surat',
+                'Perihal',
+                'Tanggal Pelaksanaan',
+                'Waktu Pelaksanaan',
+                'Tempat'
+            ];
+            const sampleRow = [
+                'Kecamatan Cinere',
+                'B/005/123/Cinere/2026',
+                '2026-12-22',
+                'Rapat Koordinasi Kewilayahan',
+                '2026-12-23',
+                '09:00',
+                'Aula Kantor Kecamatan Cinere'
+            ];
+
+            if (typeof XLSX !== 'undefined') {
+                const ws = XLSX.utils.aoa_to_sheet([headers, sampleRow]);
+                ws['!cols'] = [
+                    { wch: 28 }, { wch: 26 }, { wch: 15 },
+                    { wch: 36 }, { wch: 20 }, { wch: 18 }, { wch: 28 }
+                ];
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, 'Template_Import');
+                XLSX.writeFile(wb, 'Template_Import_Surat_Masuk_RaKorBae_2026.xlsx');
+            } else {
+                const csv = [headers.join(','), sampleRow.map(v => `"${v}"`).join(',')].join('\n');
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = 'Template_Import_Surat_Masuk_RaKorBae_2026.csv';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(link.href);
+            }
+            logActivity('Unduh Template', 'Mengunduh template Excel untuk import data surat masuk.');
+        }
+
         function triggerImportExcel() {
             if (!isCurrentUserAdmin()) {
                 showActionPopup('Akses Dibatasi', 'Fitur Import Excel hanya dapat digunakan oleh Administrator.', false);
@@ -2001,6 +2059,11 @@
         async function handleImportExcelSuratMasuk(event) {
             const file = event && event.target && event.target.files ? event.target.files[0] : null;
             if (!file) return;
+            const ext = String(file.name || '').split('.').pop().toLowerCase();
+            if (!['xlsx', 'xls', 'csv'].includes(ext)) {
+                showImportRejectedModal(`Ekstensi file ".${ext}" tidak didukung. Gunakan file Excel (.xlsx, .xls) atau .csv sesuai template.`);
+                return;
+            }
             if (typeof XLSX === 'undefined') {
                 showActionPopup('Library Belum Siap', 'Library pembaca Excel (SheetJS) gagal dimuat. Pastikan koneksi internet aktif.', false);
                 return;
@@ -2014,7 +2077,17 @@
 
                 if (!Array.isArray(rows) || rows.length === 0) {
                     hideLoading();
-                    showActionPopup('File Kosong', 'Tidak ada baris data yang ditemukan pada file Excel tersebut.', false);
+                    showImportRejectedModal('File Excel kosong atau tidak memiliki baris data yang dapat dibaca.');
+                    return;
+                }
+
+                const headersLower = Object.keys(rows[0] || {}).map(k => k.toLowerCase().trim());
+                const hasRequiredCols = headersLower.some(h => h.includes('nama instansi') || h.includes('asal surat') || h.includes('instansi'))
+                    && headersLower.some(h => h.includes('nomor surat') || h.includes('no surat') || h.includes('no. surat'))
+                    && headersLower.some(h => h.includes('perihal') || h.includes('judul') || h.includes('nama kegiatan'));
+                if (!hasRequiredCols) {
+                    hideLoading();
+                    showImportRejectedModal('Struktur kolom tidak sesuai! Pastikan minimal terdapat kolom: Nama Instansi (Asal Surat), Nomor Surat, dan Perihal. Silakan unduh template di bawah ini.');
                     return;
                 }
 
@@ -2066,7 +2139,7 @@
 
                 if (importedItems.length === 0) {
                     hideLoading();
-                    showActionPopup('Format Tidak Cocok', 'Tidak ditemukan kolom Nama Instansi (Asal Surat), Nomor Surat, atau Perihal yang valid.', false);
+                    showImportRejectedModal('Tidak ditemukan baris data valid pada kolom Nama Instansi (Asal Surat), Nomor Surat, atau Perihal.');
                     return;
                 }
 
@@ -2102,7 +2175,7 @@
                 );
             } catch (err) {
                 hideLoading();
-                showActionPopup('Gagal Membaca File', 'Terjadi kesalahan saat membaca file Excel. Pastikan file berformat .xlsx, .xls, atau .csv yang valid.', false);
+                showImportRejectedModal('Terjadi kesalahan saat membaca file Excel. Pastikan file tidak rusak dan menggunakan format template yang benar.');
             }
         }
 
@@ -2610,5 +2683,24 @@ https://rakorbae.vercel.app`;
                 });
         }
     </script>
+
+    <!-- MODAL POPUP IMPORT DITOLAK -->
+    <div id="importRejectedModal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-md z-[1050] flex items-center justify-center p-3 overflow-y-auto">
+        <div class="bg-white dark:bg-slate-900 rounded-[2.25rem] w-full max-w-xs sm:max-w-sm p-6 space-y-4 shadow-2xl border border-rose-200 dark:border-rose-900/60 text-center my-auto">
+            <div class="w-16 h-16 bg-rose-100 dark:bg-rose-950 text-rose-600 rounded-full flex items-center justify-center mx-auto text-3xl shadow-inner">
+                <i class="fa-solid fa-file-circle-xmark"></i>
+            </div>
+            <div class="space-y-1.5">
+                <h3 class="text-base font-black text-rose-600 dark:text-rose-400">Import Ditolak!</h3>
+                <p id="importRejectedReason" class="text-xs text-slate-600 dark:text-slate-300 font-medium leading-relaxed">Format file atau struktur kolom tidak sesuai dengan template RaKorBae.</p>
+            </div>
+            <div class="pt-1 flex flex-col space-y-2">
+                <button type="button" onclick="downloadImportTemplateExcel()" class="w-full py-3 bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs rounded-xl shadow flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-file-arrow-down text-xs"></i><span>Unduh Template Import (.xlsx)</span>
+                </button>
+                <button type="button" onclick="closeImportRejectedModal()" class="w-full py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs rounded-xl">Tutup</button>
+            </div>
+        </div>
+    </div>
 </body>
 </html>
