@@ -1888,6 +1888,8 @@
         }
 
         function filterData() {
+            const normalizeNameForFilter = (s) => String(s || '').toLowerCase().replace(/[.,\s]+/g, ' ').trim();
+            const filterPejabatNorm = normalizeNameForFilter(currentPejabatFilter);
             return window.agendas.filter(item => {
                 const d = cleanDateDisplay(item.tanggal);
                 let matchTab = true;
@@ -1895,7 +1897,7 @@
                 else if (currentTabFilter === 'disposisi') matchTab = Boolean(item.disposisi);
                 else if (currentTabFilter === 'selesai') matchTab = (item.status === 'selesai');
                 const matchDate = selectedDateStr ? (d === selectedDateStr) : (d.substring(0, 7) === `${currentDisplayedMonthDate.getFullYear()}-${String(currentDisplayedMonthDate.getMonth() + 1).padStart(2, '0')}`);
-                const matchPejabat = currentPejabatFilter === 'semua' || String(item.pejabat || '').toLowerCase().includes(currentPejabatFilter.toLowerCase());
+                const matchPejabat = currentPejabatFilter === 'semua' || normalizeNameForFilter(item.pejabat).includes(filterPejabatNorm);
                 const q = searchQuery.trim().toLowerCase();
                 const matchSearch = !q || `${item.judul} ${item.tempat} ${item.sector} ${item.nomorSurat} ${item.pejabat}`.toLowerCase().includes(q);
                 return matchTab && matchDate && matchPejabat && matchSearch;
@@ -2586,7 +2588,7 @@
             const fotoObj = await readFileAsBase64(document.getElementById('edit-f-foto-laporan'));
             item.laporan = {
                 notulensi: lap || (item.laporan && item.laporan.notulensi ? item.laporan.notulensi : ''),
-                linkFoto: (item.laporan && item.laporan.linkFoto) ? item.laporan.linkFoto : ''
+                linkFoto: fotoObj ? fotoObj.dataUrl : ((item.laporan && item.laporan.linkFoto) ? item.laporan.linkFoto : '')
             };
             sendToGoogleBackend({
                 ...item,
@@ -2870,6 +2872,7 @@
             const container = document.getElementById('floating-scroll-actions');
             const addBtn = document.getElementById('floating-btn-add-agenda');
             if (!container) return;
+            let hideTimer = null;
 
             function updateFloatingVisibility() {
                 const loginScreen = document.getElementById('login-screen');
@@ -2881,6 +2884,7 @@
                 }
 
                 if (!isLoggedOut && scrollTop > 180) {
+                    if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
                     container.classList.remove('hidden');
                     requestAnimationFrame(() => {
                         container.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
@@ -2889,10 +2893,12 @@
                 } else {
                     container.classList.remove('opacity-100', 'translate-y-0', 'pointer-events-auto');
                     container.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
-                    setTimeout(() => {
+                    if (hideTimer) clearTimeout(hideTimer);
+                    hideTimer = setTimeout(() => {
                         if ((window.scrollY || document.documentElement.scrollTop || 0) <= 180) {
                             container.classList.add('hidden');
                         }
+                        hideTimer = null;
                     }, 300);
                 }
             }
