@@ -61,21 +61,43 @@
             color: #0f172a !important;
             background-color: #ffffff !important;
         }
-        /* Animasi Loading Modern & Smooth */
+        /* Animasi Loading Modern: Detak Jantung (Heartbeat) & Titik-Titik (Dots Wave) */
         @keyframes spinReverse {
             from { transform: rotate(360deg); }
             to { transform: rotate(0deg); }
         }
-        @keyframes shimmerProgress {
-            0% { transform: translateX(-100%); }
-            100% { transform: translateX(220%); }
+        @keyframes heartbeatLogo {
+            0%, 100% { transform: scale(1); }
+            14% { transform: scale(1.18); }
+            28% { transform: scale(0.96); }
+            42% { transform: scale(1.14); }
+            70% { transform: scale(1); }
+        }
+        @keyframes dotWaveBounce {
+            0%, 80%, 100% {
+                transform: translateY(0) scale(0.75);
+                opacity: 0.45;
+            }
+            40% {
+                transform: translateY(-7px) scale(1.15);
+                opacity: 1;
+            }
         }
         .loader-ring-reverse {
             animation: spinReverse 1.6s linear infinite;
         }
-        .loader-shimmer-bar {
-            animation: shimmerProgress 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        .loader-heartbeat {
+            animation: heartbeatLogo 1.25s ease-in-out infinite;
         }
+        .loading-dot {
+            animation: dotWaveBounce 1.2s ease-in-out infinite;
+        }
+        .loading-dot:nth-child(1) { animation-delay: -0.36s; }
+        .loading-dot:nth-child(2) { animation-delay: -0.24s; }
+        .loading-dot:nth-child(3) { animation-delay: -0.12s; }
+        .loading-dot:nth-child(4) { animation-delay: 0s; }
+        .loading-dot:nth-child(5) { animation-delay: 0.12s; }
+
         #globalLoadingOverlay {
             opacity: 0;
             pointer-events: none;
@@ -94,14 +116,14 @@
             transform: scale(1) translateY(0);
             opacity: 1;
         }
-        /* Penyesuaian responsif agar teks & ikon proporsional di HP & PC */
+        /* Penyesuaian responsif agar teks & ikon proporsional serta seragam di HP & PC */
         @media (max-width: 640px) {
             html { font-size: 14px; }
             #d-btn-surat-masuk span, #d-btn-add-agenda span { font-size: 11px; }
             #m-date-strip button { min-width: 48px; padding: 0.45rem 0.6rem; }
         }
         @media (min-width: 1024px) {
-            html { font-size: 15px; }
+            html { font-size: 14.5px; }
         }
     </style>
 </head>
@@ -212,20 +234,17 @@
         </div>
     </div>
 
-    <!-- GLOBAL LOADING OVERLAY (MENCEGAH DOUBLE CLICK & DOUBLE INPUT) -->
+    <!-- GLOBAL LOADING OVERLAY (EFEK DETAK JANTUNG IKON RAKORBAE + TITIK-TITIK MODERN) -->
     <div id="globalLoadingOverlay" class="hidden fixed inset-0 bg-slate-950/65 backdrop-blur-md z-[1200] flex items-center justify-center p-4">
         <div class="loader-card relative overflow-hidden bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-sky-500/30 rounded-[2rem] px-8 py-7 shadow-[0_25px_70px_-15px_rgba(2,132,199,0.35)] flex flex-col items-center space-y-4 max-w-xs w-full text-center">
             <!-- Soft Ambient Glow -->
             <div class="absolute -top-12 -left-12 w-32 h-32 bg-sky-400/20 rounded-full blur-2xl pointer-events-none"></div>
             <div class="absolute -bottom-12 -right-12 w-32 h-32 bg-indigo-500/20 rounded-full blur-2xl pointer-events-none"></div>
 
-            <!-- Dual-Ring Smooth Spinner with Brand Center -->
-            <div class="relative w-20 h-20 flex items-center justify-center">
-                <div class="absolute inset-0 rounded-full border-[3.5px] border-sky-500/15 dark:border-slate-700/80"></div>
-                <div class="absolute inset-0 rounded-full border-[3.5px] border-transparent border-t-sky-500 border-r-blue-600 animate-spin" style="animation-duration: 1.05s;"></div>
-                <div class="absolute inset-2.5 rounded-full border-[3px] border-transparent border-b-indigo-500 border-l-cyan-400 loader-ring-reverse"></div>
-                <div class="relative w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 via-blue-600 to-indigo-600 flex items-center justify-center shadow-lg glow-effect">
-                    <span class="text-white font-black text-xs tracking-tight">R<span class="text-amber-300">k</span>B</span>
+            <!-- Heartbeat RaKorBae Icon (Efek lingkaran memutar dihilangkan) -->
+            <div class="relative w-16 h-16 flex items-center justify-center">
+                <div class="relative w-14 h-14 rounded-2xl bg-gradient-to-br from-sky-500 via-blue-600 to-indigo-600 flex items-center justify-center shadow-lg glow-effect loader-heartbeat border-2 border-white/80">
+                    <span class="text-white font-black text-base tracking-tight">R<span class="text-amber-300">k</span>B</span>
                 </div>
             </div>
 
@@ -235,9 +254,13 @@
                 <p id="globalLoadingSubtitle" class="text-[11px] font-medium text-slate-500 dark:text-slate-400 leading-relaxed">Mohon tunggu, jangan klik ulang tombol.</p>
             </div>
 
-            <!-- Smooth Shimmer Progress Bar -->
-            <div class="relative w-full h-1.5 bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden">
-                <div class="h-full w-1/2 rounded-full bg-gradient-to-r from-sky-400 via-blue-500 to-indigo-500 loader-shimmer-bar"></div>
+            <!-- Animated Dots Wave Loader (Menggantikan garis shimmer) -->
+            <div class="relative flex items-center justify-center space-x-2 pt-1 pb-0.5" aria-label="Memuat">
+                <span class="loading-dot w-2.5 h-2.5 rounded-full bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.8)]"></span>
+                <span class="loading-dot w-2.5 h-2.5 rounded-full bg-sky-500 shadow-[0_0_8px_rgba(14,165,233,0.8)]"></span>
+                <span class="loading-dot w-2.5 h-2.5 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)]"></span>
+                <span class="loading-dot w-2.5 h-2.5 rounded-full bg-indigo-500 shadow-[0_0_8px_rgba(99,102,241,0.8)]"></span>
+                <span class="loading-dot w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.8)]"></span>
             </div>
         </div>
     </div>
@@ -286,95 +309,103 @@
         const GOOGLE_DRIVE_FOLDER_URL = 'https://drive.google.com/drive/folders/1vSPkrPKQh3goEhPEYxYZaQp86lAE-033?ths=true';
     </script>
 
-    <!-- Top Navigation Header -->
+    <!-- Top Navigation Header (Tampilan PC disesuaikan seragam & rapi seperti tampilan HP) -->
     <header class="bg-slate-900/95 backdrop-blur-md text-white sticky top-0 z-40 border-b border-slate-800 shadow-lg">
-        <div class="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 py-2 sm:py-0">
-            <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 min-h-[3.5rem] sm:h-20">
-                <div class="flex items-center space-x-2 sm:space-x-3 min-w-0">
-                    <div class="w-8 h-8 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-tr from-sky-500 via-blue-600 to-indigo-600 flex items-center justify-center font-black text-white text-xs sm:text-lg shadow-lg flex-shrink-0">RkB</div>
+        <div class="max-w-lg mx-auto px-3 py-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 min-h-[3.5rem]">
+                <div class="flex items-center space-x-2 min-w-0">
+                    <div class="w-9 h-9 rounded-2xl bg-gradient-to-tr from-sky-500 via-blue-600 to-indigo-600 flex items-center justify-center font-black text-white text-xs shadow-lg flex-shrink-0">RkB</div>
                     <div class="min-w-0">
-                        <h1 class="font-black text-xs sm:text-xl leading-tight truncate">RaKorBae</h1>
-                        <p class="text-[9px] text-slate-400 font-medium hidden md:block">Portal Agenda & Surat Kedinasan Terpadu</p>
+                        <h1 class="font-black text-sm leading-tight truncate">RaKorBae</h1>
+                        <p class="text-[9px] text-slate-400 font-medium leading-tight truncate">Portal Agenda & Surat</p>
                     </div>
                 </div>
-                <div class="flex items-center space-x-1 sm:space-x-2.5 flex-shrink-0">
-                    <div class="hidden sm:flex items-center space-x-1.5 sm:space-x-2 bg-slate-800/80 text-sky-400 px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-2xl border border-slate-700 text-[10px] sm:text-xs font-mono font-bold whitespace-nowrap">
-                        <i class="fa-regular fa-clock text-amber-400 animate-pulse"></i>
-                        <span id="live-realtime-clock">Memuat Waktu...</span>
-                    </div>
-                    <div class="bg-slate-800/90 px-2 py-1 sm:px-3.5 sm:py-2 rounded-2xl border border-slate-700 text-[10px] sm:text-xs flex items-center space-x-1.5 max-w-[125px] sm:max-w-[180px] truncate">
-                        <div class="w-4 h-4 sm:w-5 sm:h-5 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center flex-shrink-0 text-[9px] sm:text-[10px]"><i class="fa-solid fa-user-check"></i></div>
+                <div class="flex items-center space-x-1 flex-shrink-0">
+                    <div class="bg-slate-800/90 px-2.5 py-1.5 rounded-2xl border border-slate-700 text-[10px] flex items-center space-x-1.5 max-w-[130px] truncate">
+                        <div class="w-4 h-4 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center flex-shrink-0 text-[9px]"><i class="fa-solid fa-user-check"></i></div>
                         <span id="user-display-badge" class="font-bold text-slate-200 truncate">PEJABAT</span>
                     </div>
-                    <button type="button" onclick="toggleDarkMode()" id="btn-theme-toggle" title="Mode" aria-label="Mode" class="group bg-slate-800 hover:bg-slate-700 text-amber-400 p-1.5 sm:px-3 sm:py-2 rounded-xl sm:rounded-2xl text-xs font-black border border-slate-700 flex items-center transition-all duration-200">
-                        <i id="theme-icon" class="fa-solid fa-moon text-xs flex-shrink-0"></i><span class="max-w-0 overflow-hidden opacity-0 whitespace-nowrap group-hover:max-w-[80px] group-hover:opacity-100 group-hover:ml-1.5 group-focus-visible:max-w-[80px] group-focus-visible:opacity-100 group-focus-visible:ml-1.5 transition-all duration-200">Mode</span>
+                    <button type="button" onclick="toggleDarkMode()" id="btn-theme-toggle" title="Mode" aria-label="Mode" class="group bg-slate-800 hover:bg-slate-700 text-amber-400 p-2 rounded-xl text-xs font-black border border-slate-700 flex items-center transition-all duration-200">
+                        <i id="theme-icon" class="fa-solid fa-moon text-xs flex-shrink-0"></i>
                     </button>
-                    <button type="button" id="d-btn-activity-logs" onclick="openActivityLogsModal()" title="Log Aktivitas" aria-label="Log Aktivitas" class="group bg-slate-800 hover:bg-slate-700 text-sky-400 p-1.5 sm:px-3 sm:py-2 rounded-xl sm:rounded-2xl text-xs font-black border border-slate-700 flex items-center transition-all duration-200">
-                        <i class="fa-solid fa-clock-rotate-left text-xs flex-shrink-0"></i><span class="max-w-0 overflow-hidden opacity-0 whitespace-nowrap group-hover:max-w-[120px] group-hover:opacity-100 group-hover:ml-1.5 group-focus-visible:max-w-[120px] group-focus-visible:opacity-100 group-focus-visible:ml-1.5 transition-all duration-200">Log Aktivitas</span>
+                    <button type="button" id="d-btn-activity-logs" onclick="openActivityLogsModal()" title="Log Aktivitas" aria-label="Log Aktivitas" class="group bg-slate-800 hover:bg-slate-700 text-sky-400 p-2 rounded-xl text-xs font-black border border-slate-700 flex items-center transition-all duration-200">
+                        <i class="fa-solid fa-clock-rotate-left text-xs flex-shrink-0"></i>
                     </button>
-                    <button type="button" id="d-btn-manual-sync" onclick="manualSyncDatabase()" title="Sinkron" aria-label="Sinkron" class="group bg-amber-500 hover:bg-amber-600 text-white p-1.5 sm:px-3 sm:py-2 rounded-xl sm:rounded-2xl text-xs font-black shadow flex items-center transition-all duration-200">
-                        <i class="fa-solid fa-rotate text-xs flex-shrink-0"></i><span class="max-w-0 overflow-hidden opacity-0 whitespace-nowrap group-hover:max-w-[90px] group-hover:opacity-100 group-hover:ml-1.5 group-focus-visible:max-w-[90px] group-focus-visible:opacity-100 group-focus-visible:ml-1.5 transition-all duration-200">Sinkron</span>
+                    <button type="button" id="d-btn-manual-sync" onclick="manualSyncDatabase()" title="Sinkron" aria-label="Sinkron" class="group bg-amber-500 hover:bg-amber-600 text-white p-2 rounded-xl text-xs font-black shadow flex items-center transition-all duration-200">
+                        <i class="fa-solid fa-rotate text-xs flex-shrink-0"></i>
                     </button>
-                    <button type="button" onclick="openLogoutModal()" title="Keluar" aria-label="Keluar" class="group bg-rose-500/15 hover:bg-rose-600 text-rose-300 hover:text-white p-1.5 sm:px-3 sm:py-2 rounded-xl sm:rounded-2xl text-xs font-black border border-rose-500/30 flex items-center transition-all duration-200">
-                        <i class="fa-solid fa-power-off text-xs flex-shrink-0"></i><span class="max-w-0 overflow-hidden opacity-0 whitespace-nowrap group-hover:max-w-[90px] group-hover:opacity-100 group-hover:ml-1.5 group-focus-visible:max-w-[90px] group-focus-visible:opacity-100 group-focus-visible:ml-1.5 transition-all duration-200">Keluar</span>
+                    <button type="button" onclick="openLogoutModal()" title="Keluar" aria-label="Keluar" class="group bg-rose-500/15 hover:bg-rose-600 text-rose-300 hover:text-white p-2 rounded-xl text-xs font-black border border-rose-500/30 flex items-center transition-all duration-200">
+                        <i class="fa-solid fa-power-off text-xs flex-shrink-0"></i>
                     </button>
                 </div>
-                <div class="flex sm:hidden w-full items-center justify-center space-x-1.5 bg-slate-800/80 text-sky-400 px-2.5 py-1 rounded-xl border border-slate-700 text-[10px] font-mono font-bold">
-                    <i class="fa-regular fa-clock text-amber-400"></i>
-                    <span id="live-realtime-clock-mobile">Memuat Waktu...</span>
+                <!-- Widget Jam & Hari Ringkas, Modern & User-Friendly (Seragam di HP & PC) -->
+                <div class="w-full flex items-center justify-between gap-2 bg-slate-800/85 px-3 py-1.5 rounded-xl border border-slate-700/80 text-[10px]">
+                    <div class="flex items-center space-x-1.5 text-slate-200 font-bold truncate">
+                        <i class="fa-regular fa-calendar-days text-sky-400"></i>
+                        <span id="live-date-short" class="truncate">Memuat tanggal...</span>
+                    </div>
+                    <div class="flex items-center space-x-1.5 bg-slate-900/90 text-amber-300 px-2.5 py-0.5 rounded-lg border border-slate-700 font-mono font-extrabold whitespace-nowrap flex-shrink-0">
+                        <i class="fa-regular fa-clock text-sky-400 animate-pulse text-[10px]"></i>
+                        <span id="live-time-short">--:--:--</span>
+                        <span class="text-[9px] text-slate-400 font-sans">WIB</span>
+                    </div>
+                    <span id="live-realtime-clock" class="hidden"></span>
+                    <span id="live-realtime-clock-mobile" class="hidden"></span>
                 </div>
             </div>
         </div>
     </header>
 
     <div id="role-status-bar" class="bg-amber-500/15 border-b border-amber-500/30 text-amber-950 dark:text-amber-200 text-[10px] sm:text-xs px-3 py-2 font-black text-center flex items-center justify-center space-x-2">
-        <i class="fa-solid fa-shield-halved text-amber-600 dark:text-amber-400 text-xs"></i>
-        <span id="role-status-text" class="truncate">Akses Terhubung: <strong>PEJABAT / PIMPINAN</strong></span>
+        <div class="max-w-lg mx-auto flex items-center justify-center space-x-2 truncate">
+            <i class="fa-solid fa-shield-halved text-amber-600 dark:text-amber-400 text-xs flex-shrink-0"></i>
+            <span id="role-status-text" class="truncate">Akses Terhubung: <strong>PEJABAT / PIMPINAN</strong></span>
+        </div>
     </div>
 
-    <!-- MAIN CONTENT -->
-    <main id="main-content" class="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 py-3.5 sm:py-8 flex-1 w-full space-y-4 sm:space-y-6">
-        <div class="bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl rounded-[1.75rem] sm:rounded-[2.5rem] p-3.5 sm:p-7 shadow-lg border border-slate-200/80 dark:border-slate-800 space-y-3.5 sm:space-y-5">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3.5">
-                <h2 class="text-sm sm:text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
+    <!-- MAIN CONTENT (Lebar max-w-lg di PC agar sama persis dengan tampilan HP) -->
+    <main id="main-content" class="max-w-lg mx-auto px-3 py-4 flex-1 w-full space-y-4">
+        <div class="bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl rounded-[1.75rem] p-4 shadow-lg border border-slate-200/80 dark:border-slate-800 space-y-3.5">
+            <div class="flex flex-col justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3.5">
+                <h2 class="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
                     <div class="w-8 h-8 rounded-xl bg-sky-100 dark:bg-sky-950 text-sky-600 flex items-center justify-center text-xs flex-shrink-0"><i class="fa-solid fa-calendar-day"></i></div>
                     <span>Informasi Agenda & Surat Kedinasan</span>
                 </h2>
-                <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 no-print">
-                    <button type="button" id="d-btn-surat-masuk" onclick="openSuratMasukModal()" class="bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white px-3 py-2.5 sm:px-3.5 sm:py-2 rounded-xl sm:rounded-2xl font-black text-[11px] sm:text-xs shadow flex items-center justify-center space-x-1.5"><i class="fa-solid fa-book-open"></i><span>Arsip & Surat Masuk</span></button>
-                    <button type="button" id="d-btn-add-agenda" onclick="openFormModal()" class="bg-gradient-to-r from-sky-600 to-blue-700 hover:from-sky-700 hover:to-blue-800 text-white px-3 py-2.5 sm:px-3.5 sm:py-2 rounded-xl sm:rounded-2xl font-black text-[11px] sm:text-xs shadow flex items-center justify-center space-x-1.5"><i class="fa-solid fa-plus"></i><span>Tambah Agenda</span></button>
-                    <button type="button" onclick="window.print()" class="col-span-2 sm:col-span-1 bg-slate-800 hover:bg-slate-900 text-white px-3 py-2 sm:px-3.5 sm:py-2 rounded-xl sm:rounded-2xl font-black text-[11px] sm:text-xs shadow flex items-center justify-center space-x-1.5"><i class="fa-solid fa-print"></i><span>Cetak</span></button>
+                <div class="grid grid-cols-2 items-center gap-2 no-print">
+                    <button type="button" id="d-btn-surat-masuk" onclick="openSuratMasukModal()" class="bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white px-3 py-2.5 rounded-xl font-black text-[11px] shadow flex items-center justify-center space-x-1.5"><i class="fa-solid fa-book-open"></i><span>Arsip & Surat Masuk</span></button>
+                    <button type="button" id="d-btn-add-agenda" onclick="openFormModal()" class="bg-gradient-to-r from-sky-600 to-blue-700 hover:from-sky-700 hover:to-blue-800 text-white px-3 py-2.5 rounded-xl font-black text-[11px] shadow flex items-center justify-center space-x-1.5"><i class="fa-solid fa-plus"></i><span>Tambah Agenda</span></button>
+                    <button type="button" onclick="window.print()" class="col-span-2 bg-slate-800 hover:bg-slate-900 text-white px-3 py-2 rounded-xl font-black text-[11px] shadow flex items-center justify-center space-x-1.5"><i class="fa-solid fa-print"></i><span>Cetak</span></button>
                 </div>
             </div>
 
-            <!-- Filters -->
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 sm:gap-3 items-center">
-                <div class="md:col-span-4 bg-slate-50/80 dark:bg-slate-800/80 p-2 sm:p-2.5 rounded-xl sm:rounded-2xl border border-slate-200/80 dark:border-slate-700 flex items-center space-x-2">
+            <!-- Filters (Seragam 1 kolom seperti tampilan HP) -->
+            <div class="grid grid-cols-1 gap-2.5 items-center">
+                <div class="bg-slate-50/80 dark:bg-slate-800/80 p-2 rounded-xl border border-slate-200/80 dark:border-slate-700 flex items-center space-x-2">
                     <div class="w-7 h-7 rounded-xl bg-amber-100 dark:bg-amber-950 text-amber-600 flex items-center justify-center text-xs flex-shrink-0"><i class="fa-solid fa-user-tie"></i></div>
                     <select id="d-pejabat-filter" onchange="handlePejabatFilterChange(this.value)" class="bg-transparent text-slate-800 dark:text-slate-200 text-xs font-bold rounded-xl px-1.5 py-1.5 border-0 w-full focus:outline-none cursor-pointer">
                         <option value="semua">Semua Akun Pejabat</option>
                     </select>
                 </div>
-                <div class="md:col-span-4 relative">
+                <div class="relative">
                     <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                    <input type="text" id="d-search-input" onkeyup="handleSearch(this.value)" placeholder="Cari acara, tempat, atau instansi..." class="w-full pl-9 pr-3.5 py-2.5 sm:py-3 bg-slate-50/80 border border-slate-200/80 rounded-xl sm:rounded-2xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-sky-500/50">
+                    <input type="text" id="d-search-input" onkeyup="handleSearch(this.value)" placeholder="Cari acara, tempat, atau instansi..." class="w-full pl-9 pr-3.5 py-2.5 bg-slate-50/80 border border-slate-200/80 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-sky-500/50">
                 </div>
-                <div class="md:col-span-4 grid grid-cols-4 gap-1 bg-slate-100/80 dark:bg-slate-800/80 p-1 rounded-xl sm:rounded-2xl text-[10px] sm:text-[11px] font-black border border-slate-200/60 dark:border-slate-700">
-                    <button type="button" onclick="setTabFilter('all')" id="d-tab-all" title="Semua" class="py-2 px-1.5 rounded-lg sm:rounded-xl bg-sky-600 text-white shadow text-center flex items-center justify-center gap-1 transition-all">
+                <div class="grid grid-cols-4 gap-1 bg-slate-100/80 dark:bg-slate-800/80 p-1 rounded-xl text-[10px] font-black border border-slate-200/60 dark:border-slate-700">
+                    <button type="button" onclick="setTabFilter('all')" id="d-tab-all" title="Semua" class="py-2 px-1.5 rounded-lg bg-sky-600 text-white shadow text-center flex items-center justify-center gap-1 transition-all">
                         <i class="fa-solid fa-layer-group text-[11px]"></i>
                         <span class="tab-label">Semua</span>
                     </button>
-                    <button type="button" onclick="setTabFilter('terjadwal')" id="d-tab-terjadwal" title="Terjadwal" class="py-2 px-1.5 rounded-lg sm:rounded-xl text-slate-600 dark:text-slate-300 text-center flex items-center justify-center gap-1 transition-all">
+                    <button type="button" onclick="setTabFilter('terjadwal')" id="d-tab-terjadwal" title="Terjadwal" class="py-2 px-1.5 rounded-lg text-slate-600 dark:text-slate-300 text-center flex items-center justify-center gap-1 transition-all">
                         <i class="fa-regular fa-calendar-check text-[11px]"></i>
-                        <span class="tab-label hidden sm:inline">Terjadwal</span>
+                        <span class="tab-label hidden">Terjadwal</span>
                     </button>
-                    <button type="button" onclick="setTabFilter('disposisi')" id="d-tab-disposisi" title="Disposisi" class="py-2 px-1.5 rounded-lg sm:rounded-xl text-slate-600 dark:text-slate-300 text-center flex items-center justify-center gap-1 transition-all">
+                    <button type="button" onclick="setTabFilter('disposisi')" id="d-tab-disposisi" title="Disposisi" class="py-2 px-1.5 rounded-lg text-slate-600 dark:text-slate-300 text-center flex items-center justify-center gap-1 transition-all">
                         <i class="fa-solid fa-share-nodes text-[11px]"></i>
-                        <span class="tab-label hidden sm:inline">Disposisi</span>
+                        <span class="tab-label hidden">Disposisi</span>
                     </button>
-                    <button type="button" onclick="setTabFilter('selesai')" id="d-tab-selesai" title="Selesai" class="py-2 px-1.5 rounded-lg sm:rounded-xl text-slate-600 dark:text-slate-300 text-center flex items-center justify-center gap-1 transition-all">
+                    <button type="button" onclick="setTabFilter('selesai')" id="d-tab-selesai" title="Selesai" class="py-2 px-1.5 rounded-lg text-slate-600 dark:text-slate-300 text-center flex items-center justify-center gap-1 transition-all">
                         <i class="fa-regular fa-circle-check text-[11px]"></i>
-                        <span class="tab-label hidden sm:inline">Selesai</span>
+                        <span class="tab-label hidden">Selesai</span>
                     </button>
                 </div>
             </div>
@@ -384,7 +415,7 @@
                 <div class="flex justify-between items-center">
                     <div class="flex items-center space-x-2">
                         <button type="button" onclick="navigateMonth(-1)" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-sky-600 hover:text-white text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center justify-center"><i class="fa-solid fa-chevron-left"></i></button>
-                        <span id="d-month-heading" class="font-black text-slate-900 dark:text-white text-xs sm:text-base">Desember 2026</span>
+                        <span id="d-month-heading" class="font-black text-slate-900 dark:text-white text-xs sm:text-sm">Desember 2026</span>
                         <button type="button" onclick="navigateMonth(1)" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-sky-600 hover:text-white text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center justify-center"><i class="fa-solid fa-chevron-right"></i></button>
                     </div>
                     <button type="button" onclick="selectToday()" class="bg-amber-100 dark:bg-amber-950 text-amber-900 dark:text-amber-300 font-black text-[10px] px-3.5 py-1.5 rounded-full border border-amber-300 dark:border-amber-700">HARI INI</button>
@@ -393,7 +424,7 @@
             </div>
         </div>
 
-        <div id="d-agenda-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6"></div>
+        <div id="d-agenda-grid" class="grid grid-cols-1 gap-4"></div>
     </main>
 
     <!-- MODAL BUKU AGENDA & ARSIP SURAT MASUK 2026 (DAS, DIBS, DB, DAA) -->
@@ -791,7 +822,6 @@
                     : [];
 
                 // Prioritaskan pencocokan NAMA penerima disposisi dengan akun yang sedang login
-                // (mencegah kartu disposisi milik pejabat lain terbuka jika email di database sama/kosong)
                 if (dispPenerima) {
                     const penerimaList = dispPenerima.split(',').map(p => p.trim()).filter(Boolean);
                     const userFirstToken = userName.split(/[\s,]+/)[0] || '';
@@ -812,13 +842,98 @@
                 return Boolean(isMatchEmail);
             }
 
-            // Jika BELUM didisposisikan, hanya akun pejabat target utama agenda yang berhak melakukan disposisi
-            const targetPejabat = String(item.pejabat || '').toLowerCase().trim();
-            const targetEmail = String(item.email || '').toLowerCase().trim();
-            const isTargetAgenda = (userEmail && targetEmail && userEmail === targetEmail) ||
-                (userName && targetPejabat && targetPejabat.includes(userName));
+            // Jika kartu agenda BELUM memiliki disposisi, akun pejabat tidak dapat melakukan disposisi
+            return false;
+        }
 
-            return Boolean(isTargetAgenda);
+        // Helper sinkronisasi akun aktif dari daftar registeredUsers berdasarkan username
+        function syncUserFromDatabase(activeUser) {
+            if (!activeUser || !activeUser.username) return null;
+            const uname = String(activeUser.username).toLowerCase().trim();
+            return (window.registeredUsers || [])
+                .map(normalizeUserRecord)
+                .filter(Boolean)
+                .find(u => u.username.toLowerCase() === uname) || null;
+        }
+
+        // Helper normalisasi record akun agar selalu membaca kolom username, password, dan Role / Akses
+        function normalizeUserRecord(u) {
+            if (!u) return null;
+
+            // Dukungan jika Apps Script mengirim baris sheet sebagai Array [A..J]:
+            // [0]=Tanggal, [1]=Nama Lengkap, [2]=NIP, [3]=Jabatan, [4]=Username, [5]=Email Gmail, [6]=No. WA, [7]=Role / Akses, [8]=Instansi, [9]=Password
+            if (Array.isArray(u)) {
+                const username = String(u[4] || '').trim();
+                if (!username || username.toLowerCase() === 'username') return null;
+                const password = u[9] !== undefined && u[9] !== null ? String(u[9]).trim() : '';
+                const aksesStr = String(u[7] || '').toLowerCase().trim();
+                const role = (aksesStr === 'admin' || aksesStr === 'superadmin') ? 'admin' : 'pejabat';
+                return {
+                    fullname: String(u[1] || username).trim(),
+                    nip: String(u[2] || '').trim(),
+                    jabatan: String(u[3] || role).trim(),
+                    username,
+                    email: String(u[5] || '').trim(),
+                    whatsapp: String(u[6] || '').trim(),
+                    akses: aksesStr || role,
+                    role,
+                    instansi: String(u[8] || '').trim(),
+                    password
+                };
+            }
+
+            if (typeof u !== 'object') return null;
+            const getField = (...keys) => {
+                for (const k of keys) {
+                    if (u[k] !== undefined && u[k] !== null && String(u[k]).trim() !== '') {
+                        return u[k];
+                    }
+                }
+                // Fallback pencarian case-insensitive & abaikan spasi/tanda baca
+                const normMap = {};
+                Object.keys(u).forEach(origKey => {
+                    normMap[origKey.toLowerCase().replace(/[^a-z0-9]/g, '')] = u[origKey];
+                });
+                for (const k of keys) {
+                    const nk = k.toLowerCase().replace(/[^a-z0-9]/g, '');
+                    if (normMap[nk] !== undefined && normMap[nk] !== null && String(normMap[nk]).trim() !== '') {
+                        return normMap[nk];
+                    }
+                }
+                return '';
+            };
+
+            const rawUsername = getField('username', 'Username', 'USERNAME', 'user', 'akun', 'namauser');
+            const rawPassword = getField('password', 'Password', 'PASSWORD', 'pass', 'sandi', 'katasandi');
+            const rawAkses = getField('role / akses', 'Role / Akses', 'role/akses', 'akses', 'Akses', 'role', 'Role', 'hakakses');
+            const rawFullname = getField('fullname', 'nama lengkap', 'Nama Lengkap', 'nama', 'Nama');
+            const rawJabatan = getField('jabatan', 'Jabatan');
+            const rawEmail = getField('email', 'Email Gmail', 'email gmail', 'Email');
+
+            const username = String(rawUsername || '').trim();
+            if (!username || username.toLowerCase() === 'username') return null;
+            const password = (rawPassword !== undefined && rawPassword !== null) ? String(rawPassword).trim() : '';
+            const aksesStr = String(rawAkses || '').toLowerCase().trim();
+            const role = (aksesStr === 'admin' || aksesStr === 'superadmin') ? 'admin' : 'pejabat';
+            return {
+                ...u,
+                username,
+                password,
+                fullname: String(rawFullname || username).trim(),
+                jabatan: String(rawJabatan || role).trim(),
+                email: String(rawEmail || '').trim(),
+                akses: aksesStr || role,
+                role
+            };
+        }
+
+        // Helper untuk menghapus input username & password otomatis saat gagal login
+        function clearLoginInputs() {
+            const uEl = document.getElementById('login-username');
+            const pEl = document.getElementById('login-password');
+            if (uEl) uEl.value = '';
+            if (pEl) pEl.value = '';
+            if (uEl) setTimeout(() => uEl.focus(), 120);
         }
 
         function logActivity(action, detail) {
@@ -830,6 +945,31 @@
             try { localStorage.setItem('rakorbae_activity_logs', JSON.stringify(activityLogs)); } catch (err) {}
             const modal = document.getElementById('modal-activity-logs');
             if (modal && !modal.classList.contains('hidden')) renderActivityLogs();
+        }
+
+        function renderActivityLogs() {
+            const tbody = document.getElementById('activity-logs-table-body');
+            const countEl = document.getElementById('activity-logs-count');
+            if (countEl) countEl.innerText = `${activityLogs.length} aktivitas tercatat`;
+            if (!tbody) return;
+            if (activityLogs.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="text-center py-6 text-slate-400 font-bold">Belum ada riwayat aktivitas.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = activityLogs.map(log => `
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/60">
+                    <td class="p-3 border border-slate-200 dark:border-slate-800 font-mono text-[11px] whitespace-nowrap">${log.timestamp}</td>
+                    <td class="p-3 border border-slate-200 dark:border-slate-800 font-bold">${log.user}</td>
+                    <td class="p-3 border border-slate-200 dark:border-slate-800"><span class="px-2 py-0.5 rounded-md bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300 font-black text-[10px]">${log.action}</span></td>
+                    <td class="p-3 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300">${log.detail}</td>
+                </tr>`).join('');
+        }
+
+        function clearActivityLogs() {
+            if (!isCurrentUserAdmin()) return;
+            activityLogs = [];
+            try { localStorage.removeItem('rakorbae_activity_logs'); } catch (err) {}
+            renderActivityLogs();
         }
 
         function openActivityLogsModal() {
@@ -903,40 +1043,64 @@
             showLoading('Masuk Portal RaKorBae', 'Memverifikasi akun Anda...');
 
             try {
-                const findUser = () => window.registeredUsers.find(u => String(u.username || '').toLowerCase().trim() === username);
-                let foundUser = findUser();
-
-                // Jika belum ada di cache lokal, barulah tunggu fetch ke server
-                if (!foundUser && APPS_SCRIPT_WEB_APP_URL && !APPS_SCRIPT_WEB_APP_URL.includes('YOUR_SCRIPT')) {
+                // Selalu tarik data akun terbaru terlebih dahulu agar perubahan di server langsung terbaca
+                if (APPS_SCRIPT_WEB_APP_URL && !APPS_SCRIPT_WEB_APP_URL.includes('YOUR_SCRIPT')) {
                     try {
-                        const res = await fetch(APPS_SCRIPT_WEB_APP_URL);
+                        const res = await fetch(APPS_SCRIPT_WEB_APP_URL + '?t=' + Date.now(), { cache: 'no-store' });
                         const resData = await res.json();
-                        if (resData.result === 'success' && Array.isArray(resData.users) && resData.users.length > 0) {
-                            const dbUsers = resData.users.filter(u => u && u.username);
+                        const rawUsers = Array.isArray(resData.users) ? resData.users
+                            : Array.isArray(resData.Users_RaKorBae) ? resData.Users_RaKorBae
+                            : [];
+                        if (rawUsers.length > 0) {
+                            const dbUsers = rawUsers
+                                .map(normalizeUserRecord)
+                                .filter(Boolean);
                             if (dbUsers.length > 0) {
-                                window.registeredUsers = dbUsers;
-                                try { localStorage.setItem('rakorbae_cache_users', JSON.stringify(dbUsers)); } catch (err) {}
+                                // Gabungkan dengan akun lokal/fallback agar tidak pernah kehilangan akun admin saat struktur berbeda
+                                const merged = [...dbUsers];
+                                (window.registeredUsers || []).map(normalizeUserRecord).filter(Boolean).forEach(localU => {
+                                    if (!merged.some(m => m.username.toLowerCase() === localU.username.toLowerCase())) {
+                                        merged.push(localU);
+                                    }
+                                });
+                                window.registeredUsers = merged;
+                                try { localStorage.setItem('rakorbae_cache_users', JSON.stringify(merged)); } catch (err) {}
                                 renderSubordinateOptions();
-                                foundUser = findUser();
                             }
                         }
                     } catch (err) {}
                 }
 
+                // Pencarian HANYA berdasarkan kolom username (case-insensitive)
+                const findUser = () => window.registeredUsers
+                    .map(normalizeUserRecord)
+                    .filter(Boolean)
+                    .find(u => u.username.toLowerCase() === username);
+                const foundUser = findUser();
+
                 if (!foundUser) {
                     hideLoading();
                     setButtonBusy(loginBtn, false);
-                    showNoAccountModal(`Akun dengan username "${username}" belum terdaftar.`);
+                    clearLoginInputs();
+                    showNoAccountModal(`Akun dengan username "${username}" belum terdaftar. Silakan periksa kembali atau input ulang.`);
                     return;
                 }
-                if (foundUser.password !== undefined && foundUser.password !== '' && String(foundUser.password).trim() !== password) {
+                const storedPassword = foundUser.password !== undefined && foundUser.password !== null ? String(foundUser.password).trim() : '';
+                if (storedPassword !== '' && storedPassword !== password) {
                     hideLoading();
                     setButtonBusy(loginBtn, false);
-                    showNoAccountModal('Password yang Anda masukkan salah.');
+                    clearLoginInputs();
+                    showNoAccountModal('Password yang Anda masukkan salah. Inputan telah dikosongkan, silakan masukkan ulang.');
                     return;
                 }
+                // Normalisasi hak akses dari kolom akses / role (admin / pejabat)
+                const rawRole = String(foundUser.akses || foundUser.role || '').toLowerCase().trim();
+                const resolvedRole = (rawRole === 'admin' || rawRole === 'superadmin') ? 'admin' : 'pejabat';
+                foundUser.role = resolvedRole;
+                foundUser.akses = rawRole || resolvedRole;
+
                 currentUser = foundUser;
-                currentRole = foundUser.role || (String(foundUser.username).toLowerCase() === 'admin' ? 'admin' : 'pejabat');
+                currentRole = resolvedRole;
                 try {
                     localStorage.setItem('rakorbae_active_user', JSON.stringify(currentUser));
                     localStorage.setItem('rakorbae_active_role', currentRole);
@@ -966,6 +1130,13 @@
                     if (themeIcon) themeIcon.className = 'fa-solid fa-sun text-xs text-amber-400';
                 }
             } catch (err) {}
+        }
+
+        function toggleDarkMode() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            const themeIcon = document.getElementById('theme-icon');
+            if (themeIcon) themeIcon.className = isDark ? 'fa-solid fa-sun text-xs text-amber-400' : 'fa-solid fa-moon text-xs';
+            try { localStorage.setItem('rakorbae_theme', isDark ? 'dark' : 'light'); } catch (err) {}
         }
 
         function switchRole(role) {
@@ -1093,7 +1264,10 @@
             document.getElementById('noAccountDesc').innerText = msg;
             document.getElementById('noAccountModal').classList.remove('hidden');
         }
-        function closeNoAccountModal() { document.getElementById('noAccountModal').classList.add('hidden'); }
+        function closeNoAccountModal() {
+            document.getElementById('noAccountModal').classList.add('hidden');
+            clearLoginInputs();
+        }
         function openLogoutModal() { document.getElementById('logoutConfirmModal').classList.remove('hidden'); }
         function closeLogoutModal() { document.getElementById('logoutConfirmModal').classList.add('hidden'); }
         function executeLogout() {
@@ -1103,6 +1277,7 @@
                 localStorage.removeItem('rakorbae_active_role');
             } catch (err) {}
             closeLogoutModal();
+            clearLoginInputs();
             document.getElementById('login-screen').classList.remove('hidden');
         }
         function showActionPopup(title, message, isSuccess = true) {
@@ -1155,15 +1330,27 @@
             pwd.type = pwd.type === 'password' ? 'text' : 'password';
         }
 
+        // Jam & Hari Real-time yang Ringkas (Misal: "Sel, 22 Des 2026" & "08:05:12 WIB")
         function startLiveClock() {
-            setInterval(() => {
+            const updateClock = () => {
                 const now = new Date();
-                const text = `${dayNames[now.getDay()]}, ${now.getDate()} ${monthNames[now.getMonth()]} ${now.getFullYear()} • ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')} WIB`;
+                const shortDays = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+                const shortMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+                const dateShortText = `${shortDays[now.getDay()]}, ${now.getDate()} ${shortMonths[now.getMonth()]} ${now.getFullYear()}`;
+                const timeShortText = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+                const fullText = `${dayNames[now.getDay()]}, ${now.getDate()} ${monthNames[now.getMonth()]} ${now.getFullYear()} • ${timeShortText} WIB`;
+
+                const dateShortEl = document.getElementById('live-date-short');
+                const timeShortEl = document.getElementById('live-time-short');
                 const clock = document.getElementById('live-realtime-clock');
                 const clockMobile = document.getElementById('live-realtime-clock-mobile');
-                if (clock) clock.innerText = text;
-                if (clockMobile) clockMobile.innerText = text;
-            }, 1000);
+                if (dateShortEl) dateShortEl.innerText = dateShortText;
+                if (timeShortEl) timeShortEl.innerText = timeShortText;
+                if (clock) clock.innerText = fullText;
+                if (clockMobile) clockMobile.innerText = fullText;
+            };
+            updateClock();
+            setInterval(updateClock, 1000);
         }
 
         function initCalendarAndHeader() {
@@ -1189,7 +1376,7 @@
                 const isSel = (dStr === selectedDateStr);
                 const hasItem = (window.agendas || []).some(a => cleanDateDisplay(a.tanggal) === dStr);
                 strip.innerHTML += `
-                    <button type="button" data-date="${dStr}" onclick="selectDatePill('${dStr}')" class="flex-shrink-0 px-3 py-2 rounded-2xl border text-center flex flex-col items-center justify-center min-w-[54px] transition-all duration-200 ${isSel ? 'bg-sky-600 text-white font-black border-sky-600 shadow ring-2 ring-sky-300/60 scale-105' : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'}">
+                    <button type="button" data-date="${dStr}" onclick="selectDatePill('${dStr}')" class="flex-shrink-0 px-3 py-2 rounded-2xl border text-center flex flex-col items-center justify-center min-w-[50px] transition-all duration-200 ${isSel ? 'bg-sky-600 text-white font-black border-sky-600 shadow ring-2 ring-sky-300/60 scale-105' : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'}">
                         <span class="text-[9px] uppercase font-bold">${dayNames[new Date(y, m, i).getDay()].substring(0, 3)}</span>
                         <span class="text-xs font-black mt-0.5">${i}</span>
                         ${hasItem ? '<span class="w-1.5 h-1.5 rounded-full bg-amber-400 mt-0.5"></span>' : ''}
@@ -1318,6 +1505,17 @@
             return 'DAS';
         }
 
+        // Helper penyusun URAIAN INFORMASI BERKAS dari tab DATA AGENDA (Pengirim, Nomor & Tanggal, Perihal/Isi & Tempat)
+        function buildUraianInformasiFromDataAgenda(a) {
+            const pengirim = String(a.sector || '-').trim();
+            const nomor = String(a.nomorSurat || '-').trim();
+            const tanggal = cleanDateDisplay(a.tanggal);
+            const perihal = String(a.judul || '-').trim();
+            const tempat = String(a.tempat || '-').trim();
+            const waktu = formatTimeWib(a.waktu);
+            return `Pengirim: ${pengirim} | No: ${nomor} (${tanggal}) | Perihal: ${perihal} | Tempat: ${tempat} (${waktu})`;
+        }
+
         function autoFillKodeKlasifikasiForm() {
             const ns = document.getElementById('f-nomor-surat').value;
             const el = document.getElementById('f-kode-klasifikasi');
@@ -1423,10 +1621,10 @@
                 const label = btn.querySelector('.tab-label');
                 const isActive = currentTabFilter === t;
                 btn.className = isActive
-                    ? 'py-2 px-1.5 rounded-lg sm:rounded-xl bg-sky-600 text-white shadow text-center flex items-center justify-center gap-1 transition-all font-black'
-                    : 'py-2 px-1.5 rounded-lg sm:rounded-xl text-slate-600 dark:text-slate-300 text-center flex items-center justify-center gap-1 transition-all font-bold hover:bg-slate-200/70 dark:hover:bg-slate-700/70';
+                    ? 'py-2 px-1.5 rounded-lg bg-sky-600 text-white shadow text-center flex items-center justify-center gap-1 transition-all font-black'
+                    : 'py-2 px-1.5 rounded-lg text-slate-600 dark:text-slate-300 text-center flex items-center justify-center gap-1 transition-all font-bold hover:bg-slate-200/70 dark:hover:bg-slate-700/70';
                 if (label) {
-                    label.className = isActive ? 'tab-label inline' : 'tab-label hidden sm:inline';
+                    label.className = isActive ? 'tab-label inline' : 'tab-label hidden';
                 }
             });
             if (filtered.length === 0) {
@@ -1570,7 +1768,7 @@
                     kodeKlasifikasi: extractKodeKlasifikasi(a.nomorSurat),
                     kategoriArsip: a.kategoriArsip || ai.kategoriArsip,
                     uraianBerkas: a.judul || '-',
-                    uraianInformasi: a.uraianBerkas || ai.uraianBerkas || a.judul || '-'
+                    uraianInformasi: buildUraianInformasiFromDataAgenda(a)
                 };
             }).filter(a => {
                 const matchType = suratMasukFilterType === 'semua' || a.tipe === suratMasukFilterType;
@@ -1696,7 +1894,7 @@
                 return {
                     kodeKlasifikasi: extractKodeKlasifikasi(a.nomorSurat || '-'),
                     uraianBerkas: a.judul || '-',
-                    uraianInformasi: a.uraianBerkas || ai.uraianBerkas || a.judul || '-',
+                    uraianInformasi: buildUraianInformasiFromDataAgenda(a),
                     tanggalRaw: cleanDateDisplay(a.tanggal),
                     tanggal: formatArsipDate(a.tanggal),
                     kategoriArsip: a.kategoriArsip || ai.kategoriArsip,
@@ -1889,11 +2087,14 @@
             }
             const dispLockNote = document.getElementById('mdetail-disposisi-lock-note');
             if (dispLockNote) dispLockNote.remove();
-            if (item.status !== 'selesai' && !canDisp && item.disposisi && item.disposisi.penerima) {
+            if (item.status !== 'selesai' && !canDisp) {
                 const note = document.createElement('div');
                 note.id = 'mdetail-disposisi-lock-note';
                 note.className = 'w-full py-2 px-3 bg-slate-800/80 text-slate-300 font-bold text-[11px] rounded-xl border border-slate-700 flex items-center justify-center gap-1.5';
-                note.innerHTML = `<i class="fa-solid fa-lock text-amber-400"></i><span>Disposisi terkunci (khusus ${item.disposisi.penerima})</span>`;
+                const lockText = (item.disposisi && item.disposisi.penerima)
+                    ? `Disposisi terkunci (khusus ${item.disposisi.penerima})`
+                    : 'Agenda belum didisposisikan (pejabat tidak dapat disposisi)';
+                note.innerHTML = `<i class="fa-solid fa-lock text-amber-400"></i><span>${lockText}</span>`;
                 if (dispBtn && dispBtn.parentNode) dispBtn.parentNode.insertBefore(note, dispBtn.nextSibling);
             }
             document.querySelectorAll('.admin-editable-field').forEach(el => {
@@ -2006,7 +2207,7 @@
         function openDisposisiModalCurrent() {
             const item = window.agendas.find(a => a.id === selectedAgendaId);
             if (!canCurrentUserDisposisi(item)) {
-                showActionPopup('Fitur Terkunci', 'Fitur disposisi hanya dapat diakses oleh akun pejabat yang mendapatkan agenda/disposisi ini.', false);
+                showActionPopup('Fitur Terkunci', 'Fitur disposisi hanya dapat diakses oleh akun pejabat yang mendapatkan disposisi pada agenda ini.', false);
                 return;
             }
             closeDetailModal();
@@ -2171,7 +2372,7 @@ https://rakorbae.vercel.app`;
                 if (!silent) hideLoading();
                 return;
             }
-            fetch(APPS_SCRIPT_WEB_APP_URL)
+            fetch(APPS_SCRIPT_WEB_APP_URL + '?t=' + Date.now(), { cache: 'no-store' })
                 .then(res => res.json())
                 .then(resData => {
                     if (resData.result === 'success') {
@@ -2187,24 +2388,28 @@ https://rakorbae.vercel.app`;
                         const mergedUsers = [];
                         const seen = new Set();
                         const addIfUnique = (u) => {
-                            if (!u || !u.fullname) return;
-                            const key = String(u.email || u.username || u.fullname).toLowerCase().trim();
+                            const normalizedUser = normalizeUserRecord(u);
+                            if (!normalizedUser) return;
+                            const key = normalizedUser.username.toLowerCase();
                             if (seen.has(key)) return;
                             seen.add(key);
-                            mergedUsers.push(u);
+                            mergedUsers.push(normalizedUser);
                         };
                         // Ambil seluruh data akun (termasuk admin & pejabat) dari sheet Users_RaKorBae untuk login
-                        // Akun admin tetap disembunyikan dari filter/dropdown melalui getEligiblePejabatFromUsers()
                         if (Array.isArray(resData.users)) resData.users.forEach(addIfUnique);
                         if (mergedUsers.length > 0) {
                             window.registeredUsers = mergedUsers;
                             try { localStorage.setItem('rakorbae_cache_users', JSON.stringify(mergedUsers)); } catch (err) {}
-                            // Sinkronkan ulang akun aktif dengan data terbaru dari Users_RaKorBae
+                            // Sinkronkan ulang akun aktif dengan data terbaru berdasarkan username & kolom akses / role
                             if (currentUser) {
                                 const synced = syncUserFromDatabase(currentUser);
                                 if (synced) {
+                                    const rawRole = String(synced.akses || synced.role || '').toLowerCase().trim();
+                                    const resolvedRole = (rawRole === 'admin' || rawRole === 'superadmin') ? 'admin' : 'pejabat';
+                                    synced.role = resolvedRole;
+                                    synced.akses = rawRole || resolvedRole;
                                     currentUser = synced;
-                                    currentRole = synced.role || (String(synced.username || '').toLowerCase() === 'admin' ? 'admin' : 'pejabat');
+                                    currentRole = resolvedRole;
                                     try {
                                         localStorage.setItem('rakorbae_active_user', JSON.stringify(currentUser));
                                         localStorage.setItem('rakorbae_active_role', currentRole);
