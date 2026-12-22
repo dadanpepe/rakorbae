@@ -198,7 +198,7 @@
                 <div class="h-4 w-px bg-slate-700"></div>
                 <div class="flex items-center space-x-2"><i class="fa-solid fa-building text-emerald-400 text-xs"></i><span>KECAMATAN CINERE</span></div>
             </div>
-            <p class="text-[10px] font-semibold text-white/80 tracking-wide mt-2 drop-shadow text-center">&copy; 2026 DANPE</p>
+            <p class="text-[10px] font-semibold text-white/80 tracking-wide mt-2 drop-shadow text-center">&copy; 2026 @DANPE</p>
         </div>
     </div>
 
@@ -1209,8 +1209,19 @@
             const filterPejabatSel = document.getElementById('d-pejabat-filter');
             if (filterPejabatSel) {
                 const cur = filterPejabatSel.value || 'semua';
-                filterPejabatSel.innerHTML = `<option value="semua">Semua Akun Pejabat</option>` + eligibleUsers.map(u => `<option value="${u.fullname}">${u.fullname}${u.jabatan ? ' - ' + u.jabatan : ''}</option>`).join('');
-                filterPejabatSel.value = cur;
+                const activeName = currentUser ? String(currentUser.fullname || '').toLowerCase().trim() : '';
+                const activeEmail = currentUser ? String(currentUser.email || '').toLowerCase().trim() : '';
+                const bawahanFilterList = getDisposisiCandidates().filter(u => {
+                    const uName = String(u.fullname || '').toLowerCase().trim();
+                    const uEmail = String(u.email || '').toLowerCase().trim();
+                    if (activeEmail && uEmail && uEmail === activeEmail) return false;
+                    if (activeName && uName && uName === activeName) return false;
+                    return true;
+                });
+                filterPejabatSel.innerHTML = `<option value="semua">Semua Akun Pejabat</option>` + bawahanFilterList.map(u => `<option value="${u.fullname}">${u.fullname}${u.jabatan ? ' - ' + u.jabatan : ''}</option>`).join('');
+                const isCurValid = cur === 'semua' || bawahanFilterList.some(u => u.fullname === cur);
+                filterPejabatSel.value = isCurValid ? cur : 'semua';
+                if (!isCurValid) currentPejabatFilter = 'semua';
             }
         }
 
