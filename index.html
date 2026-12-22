@@ -8,6 +8,8 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- SheetJS untuk membaca file Excel (.xlsx / .xls / .csv) langsung di browser -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <!-- Google Fonts Plus Jakarta Sans -->
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script>
@@ -447,6 +449,8 @@
                 </div>
                 <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
                     <button type="button" id="btn-ai-classify-all" onclick="runAIAutoClassifyAll()" class="px-3 py-1.5 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white text-xs font-black rounded-xl shadow flex items-center space-x-1"><i class="fa-solid fa-wand-magic-sparkles"></i><span>AI Klasifikasi Semua</span></button>
+                    <input type="file" id="import-excel-input" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleImportExcelSuratMasuk(event)">
+                    <button type="button" id="btn-import-excel" onclick="triggerImportExcel()" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white text-xs font-black rounded-xl shadow flex items-center space-x-1"><i class="fa-solid fa-file-import"></i><span>Import Excel</span></button>
                     <button type="button" onclick="exportToExcelArsip()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black rounded-xl shadow"><i class="fa-solid fa-file-excel mr-1"></i>Export Excel (4 Sheet)</button>
                     <button type="button" onclick="window.print()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-black rounded-xl shadow"><i class="fa-solid fa-print mr-1"></i>Cetak</button>
                     <button type="button" onclick="closeSuratMasukModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-bold flex items-center justify-center">&times;</button>
@@ -1139,6 +1143,8 @@
             if (clearBtn) clearBtn.classList.toggle('hidden', !isAdmin);
             const aiBtn = document.getElementById('btn-ai-classify-all');
             if (aiBtn) aiBtn.classList.toggle('hidden', !isAdmin);
+            const importBtn = document.getElementById('btn-import-excel');
+            if (importBtn) importBtn.classList.toggle('hidden', !isAdmin);
             const addAgendaBtn = document.getElementById('d-btn-add-agenda');
             if (addAgendaBtn) addAgendaBtn.classList.toggle('hidden', !isAdmin);
             renderAgendas();
@@ -1930,6 +1936,164 @@
             URL.revokeObjectURL(url);
             logActivity('Export Excel', 'Mengunduh file Excel Arsip Surat Masuk (4 Sheet: DAS, DIBS, DB, DAA).');
             showActionPopup('Export Berhasil', 'File Excel 4 Sheet (DAS, DIBS, DB, DAA) berhasil diunduh.');
+        }
+
+        // ==================== FITUR TAMBAHAN: IMPORT EXCEL SURAT MASUK 2026 ====================
+        function triggerImportExcel() {
+            if (!isCurrentUserAdmin()) {
+                showActionPopup('Akses Dibatasi', 'Fitur Import Excel hanya dapat digunakan oleh Administrator.', false);
+                return;
+            }
+            const input = document.getElementById('import-excel-input');
+            if (input) {
+                input.value = '';
+                input.click();
+            }
+        }
+
+        function parseExcelDateValue(val) {
+            if (!val) return '';
+            if (val instanceof Date && !isNaN(val.getTime())) {
+                return `${val.getFullYear()}-${String(val.getMonth() + 1).padStart(2, '0')}-${String(val.getDate()).padStart(2, '0')}`;
+            }
+            if (typeof val === 'number') {
+                // Konversi serial number tanggal Excel ke YYYY-MM-DD
+                const utcDays = Math.floor(val - 25569);
+                const d = new Date(utcDays * 86400 * 1000);
+                if (!isNaN(d.getTime())) {
+                    return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+                }
+            }
+            const s = String(val).trim();
+            if (!s) return '';
+            // Format DD/MM/YYYY atau DD-MM-YYYY
+            const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+            if (m) {
+                return `${m[3]}-${String(m[2]).padStart(2, '0')}-${String(m[1]).padStart(2, '0')}`;
+            }
+            return cleanDateDisplay(s);
+        }
+
+        function parseExcelTimeValue(val) {
+            if (!val) return '08:00 WIB';
+            if (typeof val === 'number' && val >= 0 && val < 1) {
+                const totalMins = Math.round(val * 24 * 60);
+                const hh = String(Math.floor(totalMins / 60) % 24).padStart(2, '0');
+                const mm = String(totalMins % 60).padStart(2, '0');
+                return `${hh}:${mm} WIB`;
+            }
+            return formatTimeWib(String(val).replace('.', ':'));
+        }
+
+        function getRowFieldByKeywords(row, keywords) {
+            const keys = Object.keys(row || {});
+            for (const kw of keywords) {
+                const kwLower = kw.toLowerCase();
+                const foundKey = keys.find(k => k.toLowerCase().trim() === kwLower)
+                    || keys.find(k => k.toLowerCase().includes(kwLower));
+                if (foundKey && row[foundKey] !== undefined && row[foundKey] !== null && String(row[foundKey]).trim() !== '') {
+                    return row[foundKey];
+                }
+            }
+            return '';
+        }
+
+        async function handleImportExcelSuratMasuk(event) {
+            const file = event && event.target && event.target.files ? event.target.files[0] : null;
+            if (!file) return;
+            if (typeof XLSX === 'undefined') {
+                showActionPopup('Library Belum Siap', 'Library pembaca Excel (SheetJS) gagal dimuat. Pastikan koneksi internet aktif.', false);
+                return;
+            }
+            showLoading('Mengimport Data Excel', `Membaca file "${file.name}" dan menyesuaikan ke Data_Agenda_RaKorBae...`);
+            try {
+                const buffer = await file.arrayBuffer();
+                const workbook = XLSX.read(buffer, { type: 'array', cellDates: true });
+                const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+
+                if (!Array.isArray(rows) || rows.length === 0) {
+                    hideLoading();
+                    showActionPopup('File Kosong', 'Tidak ada baris data yang ditemukan pada file Excel tersebut.', false);
+                    return;
+                }
+
+                const importedItems = [];
+                const mursalimEmail = (window.registeredUsers || []).find(u =>
+                    String(u.fullname || '').toLowerCase().includes('mursalim')
+                )?.email || 'mursalim@gmail.com';
+
+                rows.forEach((row, idx) => {
+                    const sector = String(getRowFieldByKeywords(row, ['nama instansi', 'asal surat', 'instansi'])).trim();
+                    const nomorSurat = String(getRowFieldByKeywords(row, ['nomor surat', 'no surat', 'no. surat']) || '-').trim();
+                    const tglSurat = parseExcelDateValue(getRowFieldByKeywords(row, ['tanggal surat', 'tgl surat']));
+                    const judul = String(getRowFieldByKeywords(row, ['perihal', 'judul', 'nama kegiatan', 'uraian'])).trim();
+                    const tglPelaksanaan = parseExcelDateValue(getRowFieldByKeywords(row, ['tanggal pelaksanaan', 'tgl pelaksanaan']));
+                    const waktu = parseExcelTimeValue(getRowFieldByKeywords(row, ['waktu pelaksanaan', 'waktu', 'jam']));
+                    const tempat = String(getRowFieldByKeywords(row, ['tempat pelaksanaan', 'tempat', 'lokasi']) || '-').trim();
+
+                    // Lewati baris yang benar-benar kosong
+                    if (!sector && !judul && (nomorSurat === '-' || !nomorSurat)) return;
+
+                    const tanggalFinal = tglPelaksanaan || tglSurat || cleanDateDisplay(new Date().toISOString());
+                    const itemTemp = { judul, nomorSurat, tipe: 'Agenda Kegiatan', status: 'terjadwal', disposisi: null };
+                    const ai = aiClassifyItem(itemTemp);
+
+                    importedItems.push({
+                        id: `RKB-IMP-${Date.now()}-${idx}`,
+                        tipe: 'Agenda Kegiatan',
+                        nomorSurat: nomorSurat || '-',
+                        judul: judul || '(Tanpa Perihal)',
+                        tanggal: tanggalFinal,
+                        waktu: waktu || '08:00 WIB',
+                        tempat: tempat || '-',
+                        email: mursalimEmail,
+                        pakaian: '-',
+                        kontak: '',
+                        pejabat: 'Mursalim, S.Ag.,M.Si',
+                        sector: sector || '-',
+                        status: 'terjadwal',
+                        disposisi: null,
+                        laporan: null,
+                        pdfName: 'Dokumen.pdf',
+                        kodeKlasifikasi: extractKodeKlasifikasi(nomorSurat),
+                        kategoriArsip: 'DAS',
+                        nomorBerkas: '1',
+                        uraianBerkas: ai.uraianBerkas,
+                        tingkatPerkembangan: 'Copy'
+                    });
+                });
+
+                if (importedItems.length === 0) {
+                    hideLoading();
+                    showActionPopup('Format Tidak Cocok', 'Tidak ditemukan kolom Nama Instansi (Asal Surat), Nomor Surat, atau Perihal yang valid.', false);
+                    return;
+                }
+
+                // Tambahkan ke state lokal & cache agar kartu agenda dan tabel langsung tampil otomatis
+                window.agendas = [...importedItems, ...(window.agendas || [])];
+                try { localStorage.setItem('rakorbae_cache_agendas', JSON.stringify(window.agendas)); } catch (err) {}
+
+                // Kirim secara massal ke Google Sheets (Data_Agenda_RaKorBae)
+                sendToGoogleBackend({
+                    action: 'bulk_import_agenda',
+                    items: importedItems.map(it => ({ ...it, waktu: String(it.waktu || '08:00').replace(' WIB', '').trim() }))
+                });
+
+                initCalendarAndHeader();
+                renderAgendas();
+                renderSuratMasukList();
+                logActivity('Import Excel', `Mengimport ${importedItems.length} data dari "${file.name}" (Pejabat: Mursalim, S.Ag.,M.Si, Status: Terjadwal).`);
+
+                hideLoading();
+                showActionPopup(
+                    'Import Excel Berhasil!',
+                    `Berhasil mengimport ${importedItems.length} data surat masuk ke Data_Agenda_RaKorBae.\n• Pejabat: Mursalim, S.Ag.,M.Si\n• Status: Terjadwal\n\nKartu agenda & tabel Arsip sudah otomatis diperbarui.`
+                );
+            } catch (err) {
+                hideLoading();
+                showActionPopup('Gagal Membaca File', 'Terjadi kesalahan saat membaca file Excel. Pastikan file berformat .xlsx, .xls, atau .csv yang valid.', false);
+            }
         }
 
         function addTanggalRow() {
