@@ -32,7 +32,7 @@
         .dark .custom-scrollbar::-webkit-scrollbar-track { background: #1e293b; }
         .dark .custom-scrollbar::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
         .login-bg {
-            background-image: linear-gradient(rgba(12, 74, 110, 0.45), rgba(15, 23, 42, 0.75)), url('cinere.png');
+            background-image: linear-gradient(135deg, rgba(12, 74, 110, 0.92), rgba(15, 23, 42, 0.98));
             background-size: cover; background-position: center;
         }
         @media print {
@@ -638,7 +638,7 @@
                     <i class="fa-solid fa-plus mr-1"></i>Tambah Tanggal Tambahan
                 </button>
                 <div><label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Tempat Pelaksanaan</label><input type="text" id="f-tempat" required placeholder="Ruang Rapat Utama" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl font-semibold"></div>
-                <div>
+                <div class="space-y-1.5">
                     <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Akun Pejabat Target</label>
                     <select id="f-pejabat-dropdown" onchange="handleFormPejabatChange(this.value)" class="w-full p-3 bg-sky-50 border border-sky-200 rounded-xl font-bold"></select>
                 </div>
@@ -1328,10 +1328,12 @@
                 const userStr = String(u.username || '').toLowerCase().trim();
                 const nameStr = String(u.fullname || '').toLowerCase().trim();
                 const emailStr = String(u.email || '').toLowerCase().trim();
-                if (roleStr === 'admin' || roleStr === 'superadmin' || userStr === 'admin' || userStr.startsWith('admin_') || nameStr.includes('administrator') || emailStr.startsWith('admin@')) {
+                // Hanya sembunyikan akun sistem admin murni; pejabat yang diberi role admin (mis. Camat/mursalim) tetap tampil
+                if (userStr === 'admin' || userStr.startsWith('admin_') || nameStr === 'administrator' || emailStr.startsWith('admin@')) {
                     return false;
                 }
-                const key = emailStr || userStr || nameStr;
+                // Gunakan username sebagai kunci unik agar pejabat dengan email sama (mis. medsoscinere@...) tetap tampil semua
+                const key = userStr || nameStr || emailStr;
                 if (seen.has(key)) return false;
                 seen.add(key);
                 return true;
@@ -1374,20 +1376,14 @@
             }
             const filterPejabatSel = document.getElementById('d-pejabat-filter');
             if (filterPejabatSel) {
-                const cur = filterPejabatSel.value || 'semua';
-                const activeName = currentUser ? String(currentUser.fullname || '').toLowerCase().trim() : '';
-                const activeEmail = currentUser ? String(currentUser.email || '').toLowerCase().trim() : '';
-                const bawahanFilterList = getDisposisiCandidates().filter(u => {
-                    const uName = String(u.fullname || '').toLowerCase().trim();
-                    const uEmail = String(u.email || '').toLowerCase().trim();
-                    if (activeEmail && uEmail && uEmail === activeEmail) return false;
-                    if (activeName && uName && uName === activeName) return false;
-                    return true;
-                });
-                filterPejabatSel.innerHTML = `<option value="semua">Semua Akun Pejabat</option>` + bawahanFilterList.map(u => `<option value="${u.fullname}">${u.fullname}${u.jabatan ? ' - ' + u.jabatan : ''}</option>`).join('');
-                const isCurValid = cur === 'semua' || bawahanFilterList.some(u => u.fullname === cur);
-                filterPejabatSel.value = isCurValid ? cur : 'semua';
-                if (!isCurValid) currentPejabatFilter = 'semua';
+                const currentVal = filterPejabatSel.value || 'semua';
+                const currentNameLower = currentUser ? String(currentUser.fullname || '').toLowerCase().trim() : '';
+                const filterList = disposisiUsers.filter(u => String(u.fullname || '').toLowerCase().trim() !== currentNameLower);
+                filterPejabatSel.innerHTML = `<option value="semua">Semua Akun Pejabat</option>` +
+                    filterList.map(u => `<option value="${u.fullname}">${u.fullname}</option>`).join('');
+                if (Array.from(filterPejabatSel.options).some(o => o.value === currentVal)) {
+                    filterPejabatSel.value = currentVal;
+                }
             }
         }
 
@@ -2380,7 +2376,42 @@
                 showActionPopup('Akses Dibatasi', 'Penambahan agenda baru hanya dapat dilakukan oleh Administrator.', false);
                 return;
             }
+            renderSubordinateOptions();
+            // Pastikan dropdown Akun Pejabat Target selalu segar dari sheet Users_RaKorBae
+            if (typeof refreshUsersFromSheetForDropdown === 'function') {
+                refreshUsersFromSheetForDropdown();
+            }
             document.getElementById('modal-form-agenda').classList.remove('hidden');
+        }
+        function closeFormModal() { document.getElementById('modal-form-agenda').classList.add('hidden'); }
+
+        async function refreshUsersFromSheetForDropdown() {
+            if (!APPS_SCRIPT_WEB_APP_URL || APPS_SCRIPT_WEB_APP_URL.includes('YOUR_SCRIPT')) return;
+            try {
+                const res = await fetch(APPS_SCRIPT_WEB_APP_URL);
+                const resData = await res.json();
+                if (resData.result === 'success' && Array.isArray(resData.users) && resData.users.length > 0) {
+                    const dbUsers = resData.users.map(normalizeUserRecord).filter(Boolean);
+                    const merged = [...dbUsers];
+                    (window.registeredUsers || []).forEach(localU => {
+                        const lKey = String(localU.username || localU.email || localU.fullname || '').toLowerCase().trim();
+                        if (lKey && !merged.some(m => String(m.username || m.email || m.fullname || '').toLowerCase().trim() === lKey)) {
+                            merged.push(localU);
+                        }
+                    });
+                    if (merged.length > 0) {
+                        const fSel = document.getElementById('f-pejabat-dropdown');
+                        const prevVal = fSel ? fSel.value : '';
+                        window.registeredUsers = merged;
+                        try { localStorage.setItem('rakorbae_cache_users', JSON.stringify(merged)); } catch (err) {}
+                        renderSubordinateOptions();
+                        if (fSel && prevVal && Array.from(fSel.options).some(o => o.value === prevVal)) {
+                            fSel.value = prevVal;
+                            handleFormPejabatChange(prevVal);
+                        }
+                    }
+                }
+            } catch (err) {}
         }
         function closeFormModal() { document.getElementById('modal-form-agenda').classList.add('hidden'); }
 
